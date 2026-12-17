@@ -1,2 +1,50 @@
-# PuVVNL-Workshop-Bulletin
-For All App in Single Place PuVVNL Workshop
+# PUVVNL WORKSHOP BULLETIN
+
+All EWD Azamgarh apps in one place: TF Tracker, Workshop Bulletin, Material Distributor, DT Report, SAP and the rest.
+The app list is kept in a Google Sheet, so when the admin adds an app, everyone sees it within 30 seconds.
+
+## Setup process (one time, about 10 minutes)
+
+### Step 1: Google Sheet backend
+1. Create a new Google Sheet and name it "PUVVNL Workshop Bulletin".
+2. Click Extensions → Apps Script. Delete everything there and paste all of `Code.gs`.
+3. On the line `const ADMIN_PIN = '1234';`, change 1234 to your own PIN. Click Save.
+4. Click Deploy → New deployment → gear icon → Web app.
+   - Execute as: **Me**
+   - Who has access: **Anyone**
+5. Click Deploy, then Authorize access and allow it with your Google account.
+6. Copy the **Web app URL** (it ends with `/exec`).
+
+### Step 2: Put the link in the app
+1. Open `index.html` in any text editor.
+2. Find `const BACKEND_URL = '';` near the top of the script.
+3. Paste your URL between the quotes: `const BACKEND_URL = 'https://script.google.com/macros/s/..../exec';`
+4. Save the file.
+
+### Step 3: Put it on GitHub Pages
+1. On GitHub, create a new repository named `PUVVNL-WORKSHOP-BULLETIN` (Public).
+2. Click "Add file" → "Upload files" and upload every file from this folder
+   (index.html, apps.json, manifest.json, sw.js, icon-192.png, icon-512.png). You do not need to upload Code.gs.
+3. Go to Settings → Pages → Source: "Deploy from a branch", Branch: `main`, folder `/ (root)` → Save.
+4. After 1–2 minutes the app opens at `https://<your-github-username>.github.io/PUVVNL-WORKSHOP-BULLETIN/`
+
+### Step 4: First admin login
+1. Open the app and tap **Admin** → enter your PIN → Unlock.
+2. Your current 8 apps (from apps.json) are copied into the Google Sheet automatically.
+3. Tap **+ Add App** to add Workshop Bulletin, Mat Distributor and any other app with its link.
+4. Tap **Install** (or "Add to Home Screen" in the browser menu) on each phone.
+
+## Daily use
+- **Open an app:** tap it. Apps with "Open inside Workshop Bulletin" ticked open inside with a ‹ Home button.
+- **Add:** Admin → + Add App. **Edit / delete:** Admin → Edit (or long-press an icon).
+- **Lock:** tap Lock when done, so others cannot change the list on that phone.
+- Every change is recorded in the **Log** tab of the Google Sheet.
+
+## If an app shows a blank page inside
+Some sites refuse to open inside another app. Edit that app and untick "Open inside Workshop Bulletin".
+For your own Apps Script apps, you can allow it by changing their `doGet` to end with:
+`.setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)`
+
+## Changing the PIN or the code later
+Edit `Code.gs` in Apps Script, then Deploy → **Manage deployments** → pencil icon → Version: **New version** → Deploy.
+This keeps the same /exec URL, so index.html does not need to change.

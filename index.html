@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PUVVNL Workshop Bulletin</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b1d33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Workshop Bulletin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+    --text:#fff; --mute:rgba(255,255,255,.68);
+    --glass:rgba(255,255,255,.14); --glass-b:rgba(255,255,255,.28);
+    --spring:cubic-bezier(.34,1.56,.64,1); --ease:cubic-bezier(.2,.8,.2,1);
+    --icon:68px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0; color:var(--text); overflow-x:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; background:#0b1d33;
+  }
+  .app-hidden{display:none !important;}
+
+  /* ============ WALLPAPER (GPU-only animation, no blur filters) ============ */
+  .wallpaper{position:fixed; inset:0; z-index:0; overflow:hidden;
+    background:linear-gradient(160deg,#0b1d33 0%,#12395c 45%,#0d5a6b 100%);}
+  .blob{position:absolute; width:90vmax; height:90vmax; border-radius:50%; will-change:transform; opacity:.85;}
+  .b1{left:-35vmax; top:-35vmax; background:radial-gradient(circle,rgba(255,153,102,.55),transparent 62%); animation:drift1 22s ease-in-out infinite alternate;}
+  .b2{right:-40vmax; top:10vh; background:radial-gradient(circle,rgba(90,140,255,.55),transparent 62%); animation:drift2 26s ease-in-out infinite alternate;}
+  .b3{left:-20vmax; bottom:-50vmax; background:radial-gradient(circle,rgba(0,214,170,.45),transparent 62%); animation:drift3 30s ease-in-out infinite alternate;}
+  @keyframes drift1{to{transform:translate3d(18vmax,14vmax,0) scale(1.1);}}
+  @keyframes drift2{to{transform:translate3d(-20vmax,18vmax,0) scale(.92);}}
+  @keyframes drift3{to{transform:translate3d(22vmax,-16vmax,0) scale(1.12);}}
+
+  .screen{
+    position:relative; z-index:1; min-height:100%; max-width:760px; margin:0 auto;
+    padding:calc(var(--safe-t) + 34px) 22px calc(var(--safe-b) + 130px);
+    transition:transform .5s var(--ease), opacity .4s ease, filter .4s ease;
+  }
+  body.launching .screen{transform:scale(.9); opacity:0; filter:blur(2px);}
+  body.launching .dock{transform:translate(-50%,120px); opacity:0;}
+
+  /* ============ HEADER / CLOCK ============ */
+  .hero{text-align:center; margin-bottom:34px; animation:heroIn .7s var(--ease) both;}
+  @keyframes heroIn{from{opacity:0; transform:translateY(-14px);}to{opacity:1; transform:none;}}
+  .apptitle{font-size:15px; font-weight:800; letter-spacing:2px; margin-bottom:14px; opacity:.92;}
+  .clock{font-size:64px; font-weight:700; letter-spacing:-2px; line-height:1; text-shadow:0 4px 24px rgba(0,0,0,.25);}
+  .clock small{font-size:18px; font-weight:700; letter-spacing:0; margin-left:6px; opacity:.8;}
+  .date{margin-top:8px; font-size:15px; font-weight:600; color:var(--mute);}
+  .brand{
+    display:inline-flex; align-items:center; gap:8px; margin-top:18px; padding:8px 16px;
+    background:var(--glass); border:1px solid var(--glass-b); border-radius:999px;
+    -webkit-backdrop-filter:blur(18px) saturate(160%); backdrop-filter:blur(18px) saturate(160%);
+    font-size:13px; font-weight:700; letter-spacing:.3px;
+  }
+  .brand i{width:7px; height:7px; border-radius:50%; background:#34e39a; box-shadow:0 0 0 4px rgba(52,227,154,.22); font-style:normal;}
+
+  /* ============ APP GRID (iOS home screen) ============ */
+  .grid{display:grid; grid-template-columns:repeat(4,1fr); gap:26px 8px; justify-items:center;}
+  @media(min-width:560px){ :root{--icon:80px;} .grid{grid-template-columns:repeat(5,1fr); gap:32px 12px;} }
+  @media(min-width:760px){ :root{--icon:88px;} }
+  @media(max-width:350px){ :root{--icon:60px;} }
+
+  .tile{
+    position:relative; display:flex; flex-direction:column; align-items:center; gap:8px;
+    width:100%; max-width:104px; text-decoration:none; color:inherit; outline:none;
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+    opacity:0; animation:tileIn .6s var(--spring) forwards; animation-delay:calc(var(--i,0) * 55ms + 150ms);
+  }
+  @keyframes tileIn{from{opacity:0; transform:translateY(26px) scale(.6);}to{opacity:1; transform:none;}}
+  .tile.instant{animation-duration:.01s;}   /* re-renders: no replay of the entrance animation */
+  .icon{
+    position:relative; width:var(--icon); height:var(--icon); border-radius:22.4%;
+    display:flex; align-items:center; justify-content:center; font-size:calc(var(--icon) * .5);
+    box-shadow:0 8px 18px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 6px rgba(0,0,0,.12);
+    transition:transform .28s var(--spring), box-shadow .28s ease;
+  }
+  .icon::after{ /* soft gloss */
+    content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%);
+  }
+  .icon span{filter:drop-shadow(0 2px 3px rgba(0,0,0,.25)); position:relative; z-index:1; line-height:1; transition:opacity .25s ease;}
+  /* The app's own icon: sits on top of the emoji and fades in once it has loaded. If it fails, the emoji stays. */
+  .icon img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:inherit; z-index:2; opacity:0; transition:opacity .3s ease; pointer-events:none;}
+  .icon.img-ok img{opacity:1;}
+  .icon.img-ok span{opacity:0;}
+  .icon.img-ok.img-small{background:#fff !important;}
+  .icon.img-ok.img-small img{inset:17%; width:66%; height:66%; object-fit:contain; border-radius:0;}
+  .icon::after{z-index:3;}
+  .tile:hover .icon{transform:translateY(-4px) scale(1.06); box-shadow:0 16px 28px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.45);}
+  .tile:active .icon{transform:scale(.88); transition-duration:.12s;}
+  .tile:focus-visible .icon{box-shadow:0 0 0 3px #fff, 0 8px 18px rgba(0,0,0,.3);}
+  .label{
+    font-size:12px; font-weight:600; text-align:center; line-height:1.25; width:100%;
+    text-shadow:0 1px 6px rgba(0,0,0,.45);
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word; hyphens:auto;
+  }
+
+  /* add tile (admin) */
+  .tile.add .icon{background:var(--glass); border:1.5px dashed rgba(255,255,255,.55); box-shadow:none; font-size:calc(var(--icon) * .5); font-weight:300;
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);}
+  .tile.add .icon::after{display:none;}
+
+  /* edit (jiggle) mode */
+  body.editing .tile:not(.add){animation:tileIn .01s forwards, jiggle .28s ease-in-out infinite alternate; animation-delay:0s, calc(var(--i,0) * -37ms);}
+  @keyframes jiggle{from{transform:rotate(-2deg) translateY(.5px);}to{transform:rotate(2deg) translateY(-.5px);}}
+  .badge{
+    position:absolute; top:-7px; left:calc(50% - var(--icon)/2 - 7px); width:24px; height:24px; border-radius:50%;
+    background:#8e8e93; color:#fff; border:none; font-size:18px; line-height:22px; font-weight:700; cursor:pointer; z-index:3;
+    display:none; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.35); padding:0;
+    animation:badgePop .3s var(--spring);
+  }
+  body.editing .tile:not(.add) .badge{display:flex;}
+  @keyframes badgePop{from{transform:scale(0);}to{transform:scale(1);}}
+
+  .empty{text-align:center; padding:50px 20px; color:var(--mute); animation:heroIn .6s var(--ease) both;}
+  .empty .big{font-size:52px; margin-bottom:10px;}
+  .empty h3{margin:0 0 6px; color:#fff; font-size:18px;}
+  .empty p{margin:0; font-size:13.5px;}
+
+  /* ============ DOCK ============ */
+  .dock{
+    position:fixed; left:50%; bottom:calc(var(--safe-b) + 18px); transform:translateX(-50%); z-index:20;
+    display:flex; gap:16px; padding:12px 18px;
+    background:var(--glass); border:1px solid var(--glass-b); border-radius:30px;
+    -webkit-backdrop-filter:blur(26px) saturate(180%); backdrop-filter:blur(26px) saturate(180%);
+    box-shadow:0 12px 40px rgba(0,0,0,.28);
+    transition:transform .5s var(--ease), opacity .4s ease;
+    animation:dockIn .8s .35s var(--spring) both;
+  }
+  @keyframes dockIn{from{opacity:0; transform:translate(-50%,90px);}to{opacity:1; transform:translate(-50%,0);}}
+  .dock-btn{
+    display:flex; flex-direction:column; align-items:center; gap:4px; background:none; border:none; color:#fff; cursor:pointer; padding:0; font-family:inherit;
+  }
+  .dock-ico{
+    width:50px; height:50px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:23px;
+    background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.1)); border:1px solid rgba(255,255,255,.25);
+    transition:transform .28s var(--spring);
+  }
+  .dock-btn:hover .dock-ico{transform:translateY(-5px) scale(1.1);}
+  .dock-btn:active .dock-ico{transform:scale(.88); transition-duration:.1s;}
+  .dock-btn span.t{font-size:10.5px; font-weight:700; color:var(--mute);}
+  .dock-btn.on .dock-ico{background:linear-gradient(160deg,#34e39a,#0fa36b); border-color:transparent;}
+
+  /* ============ LAUNCH OVERLAY ============ */
+  .launch{
+    position:fixed; z-index:9000; display:flex; align-items:center; justify-content:center;
+    transition:left .5s var(--ease), top .5s var(--ease), width .5s var(--ease), height .5s var(--ease), border-radius .5s var(--ease);
+    overflow:hidden;
+  }
+  .launch .em img{width:84px; height:84px; object-fit:contain; border-radius:18px;}
+  .launch .em{font-size:44px; transition:transform .5s var(--ease), opacity .35s ease .15s; filter:drop-shadow(0 3px 6px rgba(0,0,0,.3));}
+  .launch.full .em{transform:scale(2.2); opacity:.95;}
+  .launch .spin{
+    position:absolute; bottom:calc(var(--safe-b) + 60px); left:50%; margin-left:-16px; width:32px; height:32px; border-radius:50%;
+    border:3px solid rgba(255,255,255,.3); border-top-color:#fff; animation:spin .8s linear infinite; opacity:0; transition:opacity .3s ease .35s;
+  }
+  .launch.full .spin{opacity:1;}
+  .launch .lname{position:absolute; bottom:calc(var(--safe-b) + 24px); left:0; right:0; text-align:center; font-weight:700; font-size:14px; opacity:0; transition:opacity .3s ease .4s; color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.3);}
+  .launch.full .lname{opacity:1;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ============ MODALS (bottom sheet on phone) ============ */
+  .backdrop{
+    position:fixed; inset:0; z-index:5000; display:flex; align-items:center; justify-content:center; padding:16px;
+    background:rgba(5,12,22,.5); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); animation:fade .25s ease;
+  }
+  @keyframes fade{from{opacity:0;}to{opacity:1;}}
+  .sheet{
+    width:100%; max-width:420px; max-height:calc(100% - 20px); overflow:auto; padding:24px; color:#fff; border-radius:28px;
+    background:rgba(24,44,68,.82); border:1px solid var(--glass-b);
+    -webkit-backdrop-filter:blur(30px) saturate(180%); backdrop-filter:blur(30px) saturate(180%);
+    box-shadow:0 30px 80px rgba(0,0,0,.45); animation:sheetIn .45s var(--spring);
+  }
+  @keyframes sheetIn{from{opacity:0; transform:translateY(40px) scale(.94);}to{opacity:1; transform:none;}}
+  .sheet h3{margin:0 0 16px; font-size:19px; font-weight:800;}
+  .sheet .sub{margin:-8px 0 16px; font-size:12.5px; color:var(--mute); line-height:1.6;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:11px; font-weight:700; color:var(--mute); text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px;}
+  .field input{
+    width:100%; border:1px solid rgba(255,255,255,.2); border-radius:14px; padding:12px 14px; font-size:15px; font-family:inherit; outline:none;
+    color:#fff; background:rgba(255,255,255,.1); transition:border-color .2s, background .2s;
+  }
+  .field input::placeholder{color:rgba(255,255,255,.4);}
+  .field input:focus{border-color:#7fb8ff; background:rgba(255,255,255,.16);}
+  .emoji-row{max-height:210px; overflow-y:auto; padding-right:4px; border-radius:14px; background:rgba(255,255,255,.05); padding:8px; -webkit-overflow-scrolling:touch;}
+  .emoji-cat{font-size:10.5px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; color:var(--mute); margin:8px 2px 6px;}
+  .emoji-cat:first-child{margin-top:0;}
+  .emoji-wrap{display:flex; gap:7px; flex-wrap:wrap;}
+  .emoji-pick{width:38px; height:38px; border-radius:11px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.08); font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:transform .2s var(--spring);}
+  .emoji-pick:hover{transform:scale(1.12);}
+  .emoji-pick.active{border-color:#7fb8ff; background:rgba(127,184,255,.3); transform:scale(1.1);}
+  .actions{display:flex; gap:10px; justify-content:flex-end; margin-top:20px;}
+  .btn{border:none; border-radius:14px; padding:12px 20px; font-weight:700; font-size:14px; cursor:pointer; font-family:inherit; transition:transform .15s var(--spring), opacity .2s;}
+  .btn:active{transform:scale(.94);}
+  .btn.cancel{background:rgba(255,255,255,.14); color:#fff;}
+  .btn.save{background:linear-gradient(160deg,#4da3ff,#2b6fe0); color:#fff;}
+  .btn[disabled]{opacity:.6; cursor:default;}
+  .link-btn{background:none; border:none; color:#8ec5ff; font-size:12.5px; font-weight:700; cursor:pointer; padding:0; margin-bottom:8px; font-family:inherit;}
+  .guide{background:rgba(255,255,255,.08); border-radius:14px; padding:12px 14px; font-size:12.5px; line-height:1.75; margin-bottom:12px;}
+  .errbox{background:rgba(255,69,58,.18); border-left:3px solid #ff5a50; padding:10px 12px; border-radius:10px; font-size:12.5px; margin-bottom:12px; white-space:pre-wrap;}
+  @media(max-width:520px){
+    .backdrop{align-items:flex-end; padding:0;}
+    .sheet{border-radius:28px 28px 0 0; max-width:none; padding-bottom:calc(var(--safe-b) + 24px); animation-name:sheetUp;}
+    @keyframes sheetUp{from{transform:translateY(100%);}to{transform:none;}}
+  }
+
+  /* ============ TOASTS (iOS banner style, top) ============ */
+  #toastStack{position:fixed; top:calc(var(--safe-t) + 12px); left:50%; transform:translateX(-50%); z-index:9999; display:flex; flex-direction:column; gap:8px; width:100%; max-width:380px; padding:0 14px; pointer-events:none;}
+  .toast{
+    pointer-events:auto; display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:20px; color:#fff;
+    background:rgba(28,44,64,.82); border:1px solid var(--glass-b); box-shadow:0 12px 34px rgba(0,0,0,.35);
+    -webkit-backdrop-filter:blur(24px) saturate(180%); backdrop-filter:blur(24px) saturate(180%);
+    animation:toastIn .5s var(--spring) forwards;
+  }
+  .toast.leaving{animation:toastOut .3s ease forwards;}
+  .toast-icon{flex:0 0 auto; width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:17px; background:#34c759; animation:pop .5s .05s var(--spring) both;}
+  .toast.update .toast-icon{background:#ff9f0a;} .toast.del .toast-icon{background:#ff453a;} .toast.err .toast-icon{background:#ff453a;}
+  .toast-body{min-width:0; display:flex; flex-direction:column; gap:1px;}
+  .toast-title{font-size:12px; font-weight:800; letter-spacing:.4px; text-transform:uppercase;}
+  .toast-msg{font-size:13px; color:var(--mute); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .toast.err .toast-msg{white-space:normal; line-height:1.4; color:#fff;}
+  @keyframes toastIn{from{opacity:0; transform:translateY(-30px) scale(.9);}to{opacity:1; transform:none;}}
+  @keyframes toastOut{to{opacity:0; transform:translateY(-20px) scale(.94);}}
+  @keyframes pop{0%{transform:scale(0) rotate(-30deg);}60%{transform:scale(1.2) rotate(6deg);}100%{transform:none;}}
+
+
+  /* ============ IN-APP VIEWER (for apps set to "Open inside Workshop Apps") ============ */
+  .viewer{position:fixed; inset:0; z-index:8000; display:flex; flex-direction:column; background:#fff; transform-origin:50% 60%; animation:viewerIn .45s var(--ease);}
+  @keyframes viewerIn{from{opacity:0; transform:scale(.92) translateY(30px); border-radius:28px;}to{opacity:1; transform:none;}}
+  .viewer.closing{animation:viewerOut .3s ease forwards;}
+  @keyframes viewerOut{to{opacity:0; transform:scale(.94) translateY(24px);}}
+  .vbar{flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:calc(var(--safe-t) + 6px) 10px 6px; background:linear-gradient(160deg,#0b1d33,#12395c); color:#fff;}
+  .vbar button{border:none; background:rgba(255,255,255,.16); color:#fff; border-radius:12px; padding:7px 13px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; transition:transform .15s var(--spring);}
+  .vbar button:active{transform:scale(.92);}
+  .vtitle{flex:1; min-width:0; text-align:center; font-size:14px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .vbody{position:relative; flex:1; min-height:0;}
+  .vbody iframe{position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff;}
+  .vload{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:#f3f6fb; color:#4a5a70; font-weight:700; font-size:14px; z-index:2; transition:opacity .3s ease;}
+  .vload.done{opacity:0; pointer-events:none;}
+  .vload .spin2{width:34px; height:34px; border-radius:50%; border:3px solid #d5deeb; border-top-color:#2b6fe0; animation:spin .8s linear infinite;}
+  .seg{display:flex; gap:6px; background:rgba(255,255,255,.1); padding:4px; border-radius:14px;}
+  .seg button{flex:1; border:none; background:none; color:var(--mute); padding:9px 6px; border-radius:11px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; transition:background .2s, color .2s, transform .15s var(--spring);}
+  .seg button:active{transform:scale(.95);}
+  .seg button.on{background:#fff; color:#12263d;}
+  .hint{font-size:11.5px; color:var(--mute); line-height:1.5; margin-top:8px;}
+  .check{display:flex; gap:10px; align-items:flex-start; font-size:13px; line-height:1.45; color:#fff; cursor:pointer;}
+  .check input{width:20px; height:20px; margin-top:1px; accent-color:#4da3ff; flex:0 0 auto;}
+  .check small{display:block; color:var(--mute); font-size:11.5px; margin-top:2px;}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important; animation-delay:0s !important; transition-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wallpaper"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div id="toastStack"></div>
+
+<main class="screen">
+  <header class="hero">
+    <div class="apptitle">⚡ PUVVNL WORKSHOP BULLETIN</div>
+    <div class="clock" id="clock">--:--</div>
+    <div class="date" id="date"></div>
+    <div class="brand"><i></i> PUVVNL Workshop Bulletin · EWD Azamgarh</div>
+  </header>
+
+  <div class="grid" id="appGrid"></div>
+
+  <div class="empty app-hidden" id="emptyState">
+    <div class="big">📭</div>
+    <h3>No apps yet</h3>
+    <p id="emptyMsg">Unlock admin mode to add the first app.</p>
+  </div>
+</main>
+
+<!-- IN-APP VIEWER -->
+<div class="viewer app-hidden" id="viewer">
+  <div class="vbar"><button id="vBack" type="button">‹ Home</button><div class="vtitle" id="vTitle"></div><button id="vReload" type="button" aria-label="Reload">↻</button></div>
+  <div class="vbody"><div class="vload" id="vLoad"><div class="spin2"></div><div id="vLoadName">Opening...</div></div><iframe id="vFrame" title="App" allow="clipboard-write; fullscreen; downloads"></iframe></div>
+</div>
+
+<!-- DOCK -->
+<nav class="dock" id="dock">
+  <button class="dock-btn" id="installBtn"><div class="dock-ico">📲</div><span class="t">Install</span></button>
+  <button class="dock-btn app-hidden" id="editBtn"><div class="dock-ico">✏️</div><span class="t" id="editBtnLabel">Edit</span></button>
+  <button class="dock-btn app-hidden" id="autoIconBtn"><div class="dock-ico">🪄</div><span class="t">Auto Icons</span></button>
+  <button class="dock-btn" id="adminBtn"><div class="dock-ico" id="adminIco">🔒</div><span class="t" id="adminLabel">Admin</span></button>
+</nav>
+
+<!-- ADD/EDIT SHEET -->
+<div class="backdrop app-hidden" id="modalBackdrop">
+  <div class="sheet">
+    <h3 id="modalTitle">Add New App</h3>
+    <div class="field"><label>App Name</label><input type="text" id="fName" placeholder="e.g. Stock Dashboard"></div>
+    <div class="field"><label>Link (URL)</label><input type="text" id="fUrl" placeholder="https://..." autocapitalize="off" autocomplete="off"></div>
+    <div class="field"><label>Short Description (optional)</label><input type="text" id="fDesc" placeholder="e.g. Daily stock tracker"></div>
+    <div class="field"><label>Icon Type</label>
+      <div class="seg" id="iconSeg"><button type="button" data-mode="auto">Auto</button><button type="button" data-mode="emoji">Emoji</button><button type="button" data-mode="url">Image URL</button></div>
+      <div class="hint" id="iconHint"></div></div>
+    <div class="field" id="urlField"><label>Icon Image URL</label><input type="text" id="fIconUrl" placeholder="https://.../icon.png" autocapitalize="off" autocomplete="off"></div>
+    <div class="field"><label id="emojiLabel">Emoji Icon</label><div class="emoji-row" id="emojiRow"></div></div>
+    <div class="field"><label>Or type any emoji</label><input type="text" id="fEmoji" placeholder="Paste or type any emoji, e.g. 🏗️" autocomplete="off"></div>
+    <div class="field"><label class="check"><input type="checkbox" id="fEmbed"><span>Open inside Workshop Bulletin<small>The app opens inside this screen with a Home button. Turn off only if the app shows a blank page inside (some sites block this).</small></span></label></div>
+    <div class="actions">
+      <button class="btn cancel" id="modalCancelBtn" type="button">Cancel</button>
+      <button class="btn save" id="modalSaveBtn" type="button">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN SHEET -->
+<div class="backdrop app-hidden" id="adminBackdrop">
+  <div class="sheet">
+    <h3>🔒 Admin Unlock</h3>
+    <div class="sub">The app list is kept in your Google Sheet. Enter the admin PIN (set in the Apps Script code) to add, edit or delete apps.</div>
+    <div class="field"><label>Admin PIN</label><input type="password" id="cfgPin" placeholder="PIN" inputmode="numeric" autocomplete="off"></div>
+    <button class="link-btn" id="setupGuideBtn" type="button">ℹ️ First time? (Setup guide)</button>
+    <div id="setupGuideBox" class="guide app-hidden">
+      1. Open your Google Sheet → Extensions → Apps Script, paste <b>Code.gs</b>, change <b>ADMIN_PIN</b>, Save<br>
+      2. Deploy → New deployment → Web app → Execute as <b>Me</b>, Who has access <b>Anyone</b> → Deploy<br>
+      3. Copy the Web App URL (ends with /exec)<br>
+      4. Paste it into <b>BACKEND_URL</b> at the top of the script in index.html and upload index.html to GitHub<br>
+      5. Open the app, tap Admin, enter the PIN. Your current apps are copied to the sheet automatically.
+    </div>
+    <div id="adminErrBox" class="errbox app-hidden"></div>
+    <div class="actions">
+      <button class="btn cancel" id="adminCancelBtn" type="button">Cancel</button>
+      <button class="btn save" id="adminSaveBtn" type="button">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function $(id){ return document.getElementById(id); }
+
+/* ===================== CONFIG ===================== */
+// ▼▼▼ PASTE YOUR APPS SCRIPT WEB APP URL HERE (ends with /exec). Everyone then sees the same app list. ▼▼▼
+const BACKEND_URL = 'https://script.google.com/macros/s/AKfycbxI33Eqbn_TaHhMesZthgPXDh5T9fTsnew-jC4KOaur-UsEFtoWJXkrQTifrqnwMfcROA/exec';
+// ▲▲▲ Leave empty to use only apps.json (read-only). ▲▲▲
+const DATA_FILE = 'apps.json';
+const CACHE_KEY = 'wb_apps_cache_v1';
+const EMOJI_GROUPS = {
+  'Popular':   ["🔗","📊","📦","🛠️","⚡","🧾","📋","🗂️","💧","🔋","📈","🧮","🖥️","📱","🛢️","📌"],
+  'Electrical':["⚡","🔌","💡","🔋","🪫","🏭","🏗️","🗼","🔦","🧲","☀️","🌩️","🧯","🛑","🚨","📡"],
+  'Workshop':  ["🛠️","🔧","🔩","⚙️","🪛","🔨","⛏️","🪚","🧰","🪜","🚧","🦺","👷","🚚","🚜","🛞"],
+  'Documents': ["📋","🧾","📄","📑","📝","📒","📚","🗂️","📁","🗃️","🗄️","📎","🖇️","📮","📥","🖨️"],
+  'Data':      ["📊","📈","📉","🧮","💹","🔍","🔎","🧠","🗒️","📅","🗓️","⏱️","⏰","🧭","🎯","🏷️"],
+  'People':    ["👤","👥","🧑‍💼","🧑‍🔧","🤝","🙋","📞","☎️","💬","✉️","📧","🔔","🏢","🏠","🏦","🏛️"],
+  'Money':     ["💰","💵","💳","🏧","🧾","🪙","💸","📦","🛒","🏪","🚛","📋","🔐","🔑","🛡️","✅"],
+  'Other':     ["🌐","💧","🌳","🔥","❄️","🌍","🗺️","📍","🧪","🔬","🩺","🎓","⭐","❤️","🚀","🎨"]
+};
+const EMOJI_CHOICES = [...new Set(Object.values(EMOJI_GROUPS).flat())];
+const GRADIENTS = [
+  ['#ff9a5a','#f2505d'], ['#5ec8ff','#2b6fe0'], ['#5eeaa6','#0fa36b'], ['#ffd45e','#f29a1b'],
+  ['#c493ff','#7a4fe0'], ['#ff7eb3','#d6336c'], ['#6be3e3','#0e8a99'], ['#9aa8ff','#4a56d6']
+];
+
+/* ===================== STATE ===================== */
+let apps = [];
+let lastSig = '';
+let editingId = null;
+let adminCfg = null;
+let editMode = false;
+let pollTimer = null;
+let selectedEmoji = EMOJI_CHOICES[0];
+let suppressClick = false;
+let holdFetchUntil = 0;
+let backendEmpty = false;
+
+/* ===================== HELPERS ===================== */
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function hashOf(str){ let h=0; for (let i=0;i<str.length;i++) h=(h*31+str.charCodeAt(i))>>>0; return h; }
+function gradFor(a){ const g = GRADIENTS[hashOf(a.name||a.id||'x') % GRADIENTS.length]; return g; }
+function niceName(s){
+  // "SITE INSPECTION REPORT" -> "Site Inspection Report" (display only; data is untouched)
+  return String(s||'').toLowerCase()
+    .replace(/(^|[\s\-(\/])([a-z])/g, (m,p,c)=> p + c.toUpperCase())
+    .replace(/\s(Of|And|The|In|For|To|On)(?=\s)/g, m=> m.toLowerCase());
+}
+function toB64(str){
+  const bytes = new TextEncoder().encode(str); let bin = '';
+  bytes.forEach(b => bin += String.fromCharCode(b)); return btoa(bin);
+}
+
+/* ===================== CLOCK ===================== */
+const IST = 'Asia/Kolkata';   // UTC+05:30, independent of the device's timezone setting
+function tick(){
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en-IN', { timeZone: IST, hour:'numeric', minute:'2-digit', hour12:true }).formatToParts(now);
+  const get = t => (parts.find(p => p.type === t) || {}).value || '';
+  $('clock').innerHTML = `${get('hour')}:${get('minute')}<small>${get('dayPeriod').toUpperCase()}</small>`;
+  $('date').textContent = new Intl.DateTimeFormat('en-IN', { timeZone: IST, weekday:'long', day:'numeric', month:'long' }).format(now);
+}
+let clockTimer = null;
+function startClock(){
+  tick(); clearInterval(clockTimer);
+  clockTimer = setInterval(tick, 5000);
+}
+startClock();
+// Browsers pause timers when the page is hidden or restored from back/forward cache; resync instantly on return.
+document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) startClock(); });
+window.addEventListener('pageshow', startClock);
+window.addEventListener('focus', startClock);
+window.addEventListener('online', startClock);
+
+/* ===================== TOASTS ===================== */
+const TOAST_CONFIG = {
+  add:{cls:'add',icon:'✅',title:'Added'}, update:{cls:'update',icon:'✏️',title:'Updated'},
+  del:{cls:'del',icon:'🗑',title:'Deleted'}, err:{cls:'err',icon:'⚠️',title:'Error'}
+};
+function showToast(type, msg){
+  const cfg = TOAST_CONFIG[type] || TOAST_CONFIG.add;
+  const el = document.createElement('div');
+  el.className = 'toast ' + cfg.cls;
+  el.innerHTML = `<div class="toast-icon">${cfg.icon}</div><div class="toast-body"><div class="toast-title">${cfg.title}</div><div class="toast-msg">${escapeHtml(msg)}</div></div>`;
+  $('toastStack').appendChild(el);
+  const remove = () => { if (!el.isConnected) return; el.classList.add('leaving'); setTimeout(()=> el.remove(), 300); };
+  const t = setTimeout(remove, type === 'err' ? 9000 : 2800);
+  el.addEventListener('click', ()=>{ clearTimeout(t); remove(); });
+}
+
+/* ===================== LOAD (instant from cache, then refresh) ===================== */
+function readCache(){
+  try{ const j = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); return Array.isArray(j) ? j : null; }catch(e){ return null; }
+}
+function writeCache(){ try{ localStorage.setItem(CACHE_KEY, JSON.stringify(apps)); }catch(e){} }
+
+function warmConnections(){
+  // Open network connections to every app's server ahead of time so the first tap is faster.
+  const seen = new Set(['https://script.google.com','https://script.googleusercontent.com','https://www.gstatic.com','https://fonts.gstatic.com']);
+  apps.forEach(a=>{ try{ const u = new URL(a.url); if (u.protocol === 'http:' || u.protocol === 'https:') seen.add(u.origin); }catch(e){} });
+  seen.forEach(origin=>{
+    if (document.head.querySelector(`link[data-warm="${origin}"]`)) return;
+    const l = document.createElement('link'); l.rel = 'preconnect'; l.href = origin; l.dataset.warm = origin;
+    if (origin.includes('gstatic') || origin.includes('googleusercontent')) l.crossOrigin = '';
+    document.head.appendChild(l);
+  });
+}
+
+async function fetchFileList(){
+  const r = await fetch('./' + DATA_FILE + '?t=' + Date.now(), { cache:'no-store' });
+  if (!r.ok) throw new Error('apps.json ' + r.status);
+  const j = await r.json(); return Array.isArray(j.apps) ? j.apps : [];
+}
+async function loadApps(silent){
+  if (apps.length && Date.now() < holdFetchUntil) return;
+  try{
+    let list = null;
+    if (BACKEND_URL){
+      const r = await fetch(BACKEND_URL + '?action=apps&t=' + Date.now());
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'backend error');
+      list = Array.isArray(j.apps) ? j.apps : [];
+      backendEmpty = !list.length;
+    }
+    // Google Sheet still empty (first setup) or no backend: show the starter list from apps.json.
+    if (!list || !list.length){ try{ list = await fetchFileList(); }catch(e){ if (!list) throw e; } }
+    if (Date.now() < holdFetchUntil) return;
+    apps = list;
+  }catch(e){
+    if (!silent && !apps.length) showToast('err', 'Could not load apps. Check your internet.');
+    return;
+  }
+  const sig = JSON.stringify(apps);
+  if (sig === lastSig) return;
+  lastSig = sig;
+  writeCache();
+  warmConnections();
+  renderApps();
+}
+
+function startPolling(){
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(()=>{ if (!document.hidden && !editMode && Date.now() >= holdFetchUntil && $('modalBackdrop').classList.contains('app-hidden')) loadApps(true); }, 30000);
+}
+document.addEventListener('visibilitychange', ()=>{ if (!document.hidden && Date.now() >= holdFetchUntil) loadApps(true); });
+
+/* ===================== RENDER ===================== */
+let firstRender = true;
+function renderApps(){
+  const grid = $('appGrid');
+  const list = apps.slice().sort((a,b)=> (a.name||'').localeCompare(b.name||''));
+  $('emptyState').classList.toggle('app-hidden', list.length > 0 || !!adminCfg);
+  $('emptyMsg').textContent = 'Unlock admin mode to add the first app.';
+  grid.innerHTML = '';
+
+  const frag = document.createDocumentFragment();
+  list.forEach((a, i)=>{
+    const [c1, c2] = gradFor(a);
+    const el = document.createElement('a');
+    el.className = 'tile';
+    el.href = a.url; el.dataset.id = a.id; el.draggable = false;
+    el.style.setProperty('--i', firstRender ? i : 0);
+    if (!firstRender){ el.style.animationDelay = '0s'; el.classList.add('instant'); }
+    el.setAttribute('aria-label', niceName(a.name));
+    el.innerHTML = `
+      <button class="badge" type="button" aria-label="Delete" data-del="${escapeHtml(a.id)}">−</button>
+      <div class="icon" style="background:linear-gradient(160deg,${c1},${c2})"><span>${a.icon ? escapeHtml(a.icon) : '🔗'}</span>${(a.iconUrl && a.iconMode !== 'emoji') ? `<img src="${escapeHtml(a.iconUrl)}" alt="" referrerpolicy="no-referrer" decoding="async" draggable="false">` : ''}</div>
+      <div class="label">${escapeHtml(niceName(a.name))}</div>`;
+    frag.appendChild(el);
+  });
+
+  if (adminCfg){
+    const add = document.createElement('a');
+    add.className = 'tile add'; add.href = '#'; add.style.setProperty('--i', list.length);
+    if (!firstRender){ add.style.animationDelay = '0s'; add.classList.add('instant'); }
+    add.innerHTML = `<div class="icon"><span>+</span></div><div class="label">Add App</div>`;
+    add.addEventListener('click', e=>{ e.preventDefault(); openModal(null); });
+    frag.appendChild(add);
+  }
+  grid.appendChild(frag);
+  if (list.length) firstRender = false;
+}
+
+/* ===================== APP'S OWN ICON: load / fail handling ===================== */
+gridEl_init();
+function gridEl_init(){
+  const g = $('appGrid');
+  g.addEventListener('load', e=>{
+    const img = e.target; if (img.tagName !== 'IMG') return;
+    const icon = img.closest('.icon'); if (!icon) return;
+    if (GOOGLE_FAVICON_SVC.test(img.src) && img.naturalWidth <= 16){ img.remove(); return; }   // old generic globe -> show emoji instead
+    if (img.naturalWidth && img.naturalWidth < 100) icon.classList.add('img-small');   // tiny favicon -> centred on white
+    icon.classList.add('img-ok');
+  }, true);
+  g.addEventListener('error', e=>{ if (e.target.tagName === 'IMG') e.target.remove(); }, true);  // keep the emoji
+}
+
+/* ===================== TAP / LONG-PRESS HANDLING (event delegation) ===================== */
+const gridEl = $('appGrid');
+let pressTimer = null, pressTile = null;
+
+gridEl.addEventListener('pointerdown', e=>{
+  const tile = e.target.closest('.tile:not(.add)');
+  if (!tile || !adminCfg || editMode) return;
+  pressTile = tile;
+  pressTimer = setTimeout(()=>{ suppressClick = true; setTimeout(()=>{ suppressClick = false; }, 1200); setEditMode(true); if (navigator.vibrate) navigator.vibrate(15); }, 550);
+});
+['pointerup','pointercancel','pointerleave','pointermove'].forEach(ev=>{
+  gridEl.addEventListener(ev, e=>{ if (ev==='pointermove' && Math.abs(e.movementX)+Math.abs(e.movementY) < 3) return; clearTimeout(pressTimer); });
+});
+gridEl.addEventListener('contextmenu', e=>{ if (adminCfg && e.target.closest('.tile')) e.preventDefault(); });
+
+gridEl.addEventListener('click', e=>{
+  const delBtn = e.target.closest('[data-del]');
+  if (delBtn){ e.preventDefault(); e.stopPropagation(); deleteApp(delBtn.dataset.del); return; }
+  const tile = e.target.closest('.tile:not(.add)');
+  if (!tile) return;
+  if (suppressClick){ e.preventDefault(); suppressClick = false; return; }
+  if (editMode){ e.preventDefault(); openModal(tile.dataset.id); return; }
+  // Let Ctrl/Cmd/Shift/middle clicks behave like normal links (open in new tab).
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  launchApp(tile);
+});
+
+
+/* ===================== IN-APP VIEWER ===================== */
+let viewerOpen = false, viewerApp = null, closeSeq = 0;
+function openViewer(a){
+  const v = $('viewer'), f = $('vFrame');
+  viewerApp = a; viewerOpen = true; closeSeq++;   // cancel a pending hide (fast close→reopen race)
+  $('vTitle').textContent = niceName(a.name);
+  $('vLoadName').textContent = 'Opening ' + niceName(a.name) + '...';
+  $('vLoad').classList.remove('done');
+  v.classList.remove('app-hidden', 'closing');
+  f.onload = ()=> $('vLoad').classList.add('done');
+  try{ f.contentWindow.location.replace(a.url); }catch(e){ f.src = a.url; }   // replace(): no new history entry
+  history.pushState({ viewer:1 }, '');
+}
+function hideViewer(){
+  if (!viewerOpen) return;
+  viewerOpen = false;
+  const v = $('viewer'); v.classList.add('closing');
+  const seq = closeSeq;
+  setTimeout(()=>{ if (seq !== closeSeq) return; v.classList.add('app-hidden'); v.classList.remove('closing'); $('vFrame').src = 'about:blank'; }, 280);
+}
+// Close the viewer DIRECTLY — never by relying on history.back(): the embedded app's iframe has
+// its own entries in the joint session history, so history.back() often walks an iframe entry
+// instead of the viewer's pushState entry. Then no popstate fires, the viewer stays open on a
+// white iframe and "Home" needs 2-3 taps (the white-screen bug seen on installed mobile + desktop).
+function closeViewerNow(){
+  if (!viewerOpen) return;
+  hideViewer();
+  // Best-effort: consume the entry pushed in openViewer so the system/gesture Back does not need
+  // an extra press. If it eats an iframe entry instead, that is harmless now that the viewer is
+  // already hidden and the iframe is being reset to about:blank.
+  try{ if (history.state && history.state.viewer === 1) history.back(); }catch(e){}
+}
+$('vBack').addEventListener('click', closeViewerNow);
+$('vReload').addEventListener('click', ()=>{ if (!viewerApp) return; $('vLoad').classList.remove('done'); try{ $('vFrame').contentWindow.location.replace(viewerApp.url); }catch(e){ $('vFrame').src = viewerApp.url; } });
+window.addEventListener('popstate', ()=>{ if (viewerOpen) hideViewer(); });
+
+/* ===================== LAUNCH (iOS-style zoom, then direct navigation) ===================== */
+let launching = false;
+function launchApp(tile){
+  if (launching) return;
+  const a = apps.find(x => x.id === tile.dataset.id);
+  if (!a || !a.url) return;
+  if (!/^https?:\/\//i.test(a.url)) return;   // hand-edited apps.json could hold javascript:/data: URLs
+  if (a.embed){ openViewer(a); return; }      // this app is set to open inside Workshop Bulletin
+  launching = true;
+
+  const icon = tile.querySelector('.icon');
+  const r = icon.getBoundingClientRect();
+  const [c1, c2] = gradFor(a);
+
+  const o = document.createElement('div');
+  o.className = 'launch';
+  const okImg = icon.classList.contains('img-ok') ? icon.querySelector('img') : null;
+  o.style.cssText = `left:${r.left}px; top:${r.top}px; width:${r.width}px; height:${r.height}px; border-radius:${r.width*0.224}px; background:${okImg ? '#fff' : `linear-gradient(160deg,${c1},${c2})`};`;
+  o.innerHTML = `<span class="em">${okImg ? `<img src="${escapeHtml(okImg.src)}" alt="">` : (a.icon ? escapeHtml(a.icon) : '🔗')}</span><div class="spin"></div><div class="lname" ${okImg ? 'style="color:#1b2b40;text-shadow:none"' : ''}>${escapeHtml(niceName(a.name))}</div>`;
+  document.body.appendChild(o);
+  document.body.classList.add('launching');
+  o.getBoundingClientRect(); // force layout so the transition starts from the icon rect
+
+  requestAnimationFrame(()=>{
+    o.classList.add('full');
+    o.style.left = '0px'; o.style.top = '0px';
+    o.style.width = '100vw'; o.style.height = '100dvh'; o.style.borderRadius = '0px';
+  });
+
+  // Navigate straight away in the top-level window (same speed as opening in Chrome).
+  // The zoom animation keeps playing while the next page loads.
+  setTimeout(()=>{ window.location.href = a.url; }, 60);
+  // If navigation never happens (blocked, or the URL is a download), restore the home screen
+  // instead of freezing on the zoomed overlay forever.
+  setTimeout(()=>{ launching = false; document.body.classList.remove('launching'); if (o.isConnected) o.remove(); }, 3000);
+}
+
+// Coming back via the Back button (or bfcache restore): reset the launch state.
+window.addEventListener('pageshow', ()=>{
+  launching = false;
+  document.body.classList.remove('launching');
+  document.querySelectorAll('.launch').forEach(n => n.remove());
+});
+
+/* ===================== EDIT MODE ===================== */
+function setEditMode(on){
+  editMode = !!on && !!adminCfg;
+  document.body.classList.toggle('editing', editMode);
+  $('editBtn').classList.toggle('on', editMode);
+  $('editBtnLabel').textContent = editMode ? 'Done' : 'Edit';
+  $('editBtn').querySelector('.dock-ico').textContent = editMode ? '✅' : '✏️';
+}
+$('editBtn').addEventListener('click', ()=> setEditMode(!editMode));
+document.addEventListener('keydown', e=>{ if (e.key === 'Escape'){ if (viewerOpen) closeViewerNow(); if (editMode) setEditMode(false); closeModal(); $('adminBackdrop').classList.add('app-hidden'); } });
+
+
+/* ===================== ADMIN ===================== */
+function loadAdminCfg(){
+  try{ const raw = localStorage.getItem('wb_admin_cfg'); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
+}
+function applyAdminUI(){
+  $('editBtn').classList.toggle('app-hidden', !adminCfg);
+  $('autoIconBtn').classList.toggle('app-hidden', !adminCfg);
+  $('adminIco').textContent = adminCfg ? '🔓' : '🔒';
+  $('adminLabel').textContent = adminCfg ? 'Lock' : 'Admin';
+  $('adminBtn').classList.toggle('on', !!adminCfg);
+  if (!adminCfg) setEditMode(false);
+  renderApps();
+}
+adminCfg = loadAdminCfg();
+
+function showAdminErr(msg){ const b = $('adminErrBox'); b.textContent = msg; b.classList.remove('app-hidden'); }
+
+$('adminBtn').addEventListener('click', ()=>{
+  if (adminCfg){
+    adminCfg = null; localStorage.removeItem('wb_admin_cfg');
+    applyAdminUI(); showToast('update', 'Admin mode locked');
+    return;
+  }
+  $('adminErrBox').classList.add('app-hidden');
+  $('cfgPin').value = '';
+  $('adminBackdrop').classList.remove('app-hidden');
+  setTimeout(()=> $('cfgPin').focus(), 80);
+});
+$('adminCancelBtn').addEventListener('click', ()=> $('adminBackdrop').classList.add('app-hidden'));
+$('adminBackdrop').addEventListener('click', e=>{ if (e.target.id === 'adminBackdrop') $('adminBackdrop').classList.add('app-hidden'); });
+$('setupGuideBtn').addEventListener('click', ()=> $('setupGuideBox').classList.toggle('app-hidden'));
+$('cfgPin').addEventListener('keydown', e=>{ if (e.key === 'Enter') $('adminSaveBtn').click(); });
+
+async function callBackend(body){
+  // text/plain body = no CORS preflight, which Apps Script cannot answer.
+  const r = await fetch(BACKEND_URL, { method:'POST', body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Backend error');
+  return j;
+}
+
+$('adminSaveBtn').addEventListener('click', async ()=>{
+  const pin = $('cfgPin').value.trim();
+  if (!BACKEND_URL){ showAdminErr('The Google Sheet link is not set yet. Open index.html, paste your Apps Script Web App URL into BACKEND_URL (near the top of the script) and upload the file again.'); return; }
+  if (!pin){ showAdminErr('Enter the admin PIN.'); return; }
+  $('adminSaveBtn').disabled = true; $('adminSaveBtn').textContent = 'Checking...';
+  try{
+    await callBackend({ action:'check', pin });
+    adminCfg = { pin };
+    localStorage.setItem('wb_admin_cfg', JSON.stringify(adminCfg));
+    $('adminBackdrop').classList.add('app-hidden');
+    applyAdminUI();
+    showToast('add', 'Admin mode unlocked');
+    // First setup: copy the starter list from apps.json into the Google Sheet.
+    if (backendEmpty && apps.length){
+      if (await saveApps('import')){ backendEmpty = false; showToast('add', apps.length + ' apps copied to Google Sheet'); }
+    }
+  }catch(e){
+    showAdminErr(/pin/i.test(e.message) ? 'Wrong PIN.' : ('Could not reach the Google Sheet: ' + (e.message || e)));
+  }finally{
+    $('adminSaveBtn').disabled = false; $('adminSaveBtn').textContent = 'Unlock';
+  }
+});
+
+/* ===================== SAVE TO GOOGLE SHEET (admin only) ===================== */
+async function saveApps(message){
+  if (!adminCfg) return false;
+  try{
+    await callBackend({ action:'save', pin: adminCfg.pin, apps, note: message });
+    lastSig = JSON.stringify(apps); writeCache(); backendEmpty = !apps.length;
+    return true;
+  }catch(e){
+    if (/pin/i.test(e.message)){ adminCfg = null; localStorage.removeItem('wb_admin_cfg'); applyAdminUI(); showToast('err', 'Admin PIN was changed. Unlock again.'); }
+    else showToast('err', 'Save failed: ' + (e.message || e));
+    return false;
+  }
+}
+
+
+/* ===================== AUTO-DETECT THE APP'S OWN ICON (admin only, one-time, result saved in apps.json) ===================== */
+const DEFAULT_GAS_ICON = /ssl\.gstatic\.com\/docs\/script\/images\/favicon/i;
+function withTimeout(promise, ms){ return Promise.race([promise, new Promise((_, rej)=> setTimeout(()=> rej(new Error('timeout')), ms))]); }
+
+async function fetchPageHtml(url){
+  const enc = encodeURIComponent(url);
+  const proxies = [
+    `https://api.allorigins.win/raw?url=${enc}`,
+    `https://corsproxy.io/?${enc}`
+  ];
+  for (const px of proxies){
+    try{
+      const r = await withTimeout(fetch(px), 7000);
+      if (r.ok){ const t = await r.text(); if (t && t.length > 50) return t; }
+    }catch(e){}
+  }
+  return '';
+}
+
+const GOOGLE_FAVICON_SVC = /google\.com\/s2\/favicons/i;
+function imageLoads(src){
+  return new Promise(res=>{
+    const im = new Image(); im.referrerPolicy = 'no-referrer';
+    const t = setTimeout(()=> res(false), 6000);
+    // Google's favicon service returns a tiny generic globe when a site has no icon. That is not the app's icon.
+    im.onload = ()=>{ clearTimeout(t); res(GOOGLE_FAVICON_SVC.test(src) ? im.naturalWidth > 16 : im.naturalWidth > 0); };
+    im.onerror = ()=>{ clearTimeout(t); res(false); };
+    im.src = src;
+  });
+}
+
+async function detectIcon(pageUrl){
+  let base; try{ base = new URL(pageUrl); }catch(e){ return ''; }
+  const candidates = [];
+  const html = await fetchPageHtml(pageUrl);
+  if (html){
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const pick = sel => [...doc.querySelectorAll(sel)];
+    const links = [
+      ...pick('link[rel~="apple-touch-icon"]'),
+      ...pick('link[rel~="icon"]'),
+      ...pick('link[rel="shortcut icon"]')
+    ];
+    links.forEach(l=>{ const h = l.getAttribute('href'); if (h) { try{ candidates.push(new URL(h, base).href); }catch(e){} } });
+    // Fallback: scan raw HTML for an icon URL (some pages inject it inside scripts)
+    const m = html.match(/rel=["'](?:shortcut )?icon["'][^>]*href=["']([^"']+)["']/i) || html.match(/href=["']([^"']+)["'][^>]*rel=["'](?:shortcut )?icon["']/i);
+    if (m){ try{ candidates.push(new URL(m[1].replace(/&amp;/g,'&'), base).href); }catch(e){} }
+  }
+  if (base.hostname !== 'script.google.com'){
+    candidates.push(base.origin + '/favicon.ico');
+    candidates.push(`https://www.google.com/s2/favicons?domain=${base.hostname}&sz=128`);   // checked below: the generic 16px globe is rejected
+  }
+  for (const c of [...new Set(candidates)]){
+    if (DEFAULT_GAS_ICON.test(c)) continue;       // Google's generic Apps Script icon isn't the app's own icon
+    if (await imageLoads(c)) return c;
+  }
+  return '';
+}
+
+async function detectAllIcons(){
+  if (!adminCfg) return;
+  const todo = apps.filter(a => !a.iconUrl && a.iconMode !== 'emoji');
+  if (!todo.length){ showToast('update', 'All apps already have icons'); return; }
+  $('autoIconBtn').disabled = true;
+  showToast('update', `Detecting icons for ${todo.length} app(s)...`);
+  let found = 0;
+  const backup = JSON.parse(JSON.stringify(apps));   // restore if the save to GitHub fails
+  const results = await Promise.all(todo.map(async a=>{ try{ return [a, await detectIcon(a.url)]; }catch(e){ return [a, '']; } }));
+  results.forEach(([a, icon])=>{ if (icon){ a.iconUrl = icon; a.iconMode = 'auto'; found++; } });
+  $('autoIconBtn').disabled = false;
+  if (!found){ showToast('err', "Couldn't read any app icons. Paste an Icon Image URL in Edit instead."); return; }
+  const ok = await saveApps(`Auto-detect icons for ${found} app(s)`);
+  if (!ok) apps = backup;
+  renderApps();
+  showToast(ok ? 'add' : 'err', ok ? `${found} icon(s) detected and saved` : 'Detected, but could not save to Google Sheet');
+}
+$('autoIconBtn').addEventListener('click', detectAllIcons);
+
+/* ===================== ADD / EDIT SHEET ===================== */
+function buildEmojiRow(){
+  const row = $('emojiRow'); row.innerHTML = '';
+  const mk = em => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'emoji-pick' + (em === selectedEmoji ? ' active' : ''); b.textContent = em;
+    b.addEventListener('click', ()=>{ selectedEmoji = em; $('fEmoji').value = ''; row.querySelectorAll('.emoji-pick').forEach(x=>x.classList.remove('active')); b.classList.add('active'); });
+    return b;
+  };
+  Object.entries(EMOJI_GROUPS).forEach(([name, list])=>{
+    const h = document.createElement('div'); h.className = 'emoji-cat'; h.textContent = name; row.appendChild(h);
+    const wrap = document.createElement('div'); wrap.className = 'emoji-wrap';
+    list.forEach(em => wrap.appendChild(mk(em))); row.appendChild(wrap);
+  });
+}
+$('fEmoji').addEventListener('input', e=>{
+  const v = e.target.value.trim();
+  if (v){ selectedEmoji = Array.from(v).slice(0, 3).join(''); $('emojiRow').querySelectorAll('.emoji-pick').forEach(x=>x.classList.remove('active')); }
+});
+let iconMode = 'auto';
+const ICON_HINTS = {
+  auto:  "The app's own icon is detected automatically when you save. If it has none, the emoji below is used.",
+  emoji: "Always uses the emoji you pick below. No automatic icon.",
+  url:   "Paste a direct link to any image (png, jpg, ico, svg)."
+};
+function setIconMode(m){
+  iconMode = m;
+  $('iconSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  $('iconHint').textContent = ICON_HINTS[m];
+  $('urlField').classList.toggle('app-hidden', m !== 'url');
+  $('emojiLabel').textContent = m === 'emoji' ? 'Choose Emoji' : 'Backup Emoji (if no image is found)';
+}
+$('iconSeg').addEventListener('click', e=>{ const b = e.target.closest('button[data-mode]'); if (b) setIconMode(b.dataset.mode); });
+
+function openModal(id){
+  editingId = id || null;
+  const ex = editingId ? apps.find(a=>a.id === editingId) : null;
+  $('modalTitle').textContent = ex ? 'Edit App' : 'Add New App';
+  $('fName').value = ex ? ex.name : '';
+  $('fUrl').value = ex ? ex.url : '';
+  $('fDesc').value = ex ? (ex.desc || '') : '';
+  $('fIconUrl').value = ex ? (ex.iconUrl || '') : '';
+  $('fEmbed').checked = ex ? !!ex.embed : true;
+  setIconMode(ex ? (ex.iconMode || (ex.iconUrl ? 'auto' : 'emoji')) : 'auto');
+  selectedEmoji = ex ? (ex.icon || EMOJI_CHOICES[0]) : EMOJI_CHOICES[0];
+  $('fEmoji').value = '';
+  buildEmojiRow();
+  $('modalBackdrop').classList.remove('app-hidden');
+  setTimeout(()=> $('fName').focus(), 80);
+}
+function closeModal(){ $('modalBackdrop').classList.add('app-hidden'); editingId = null; }
+$('modalCancelBtn').addEventListener('click', closeModal);
+$('modalBackdrop').addEventListener('click', e=>{ if (e.target.id === 'modalBackdrop') closeModal(); });
+
+$('modalSaveBtn').addEventListener('click', async ()=>{
+  const name = $('fName').value.trim();
+  let url = $('fUrl').value.trim();
+  const desc = $('fDesc').value.trim();
+  if (!name || !url){ showToast('err', 'App name and link (URL) are required.'); return; }
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+
+  $('modalSaveBtn').disabled = true; $('modalSaveBtn').textContent = 'Saving...';
+  const wasEditing = !!editingId;
+  const backup = JSON.parse(JSON.stringify(apps));
+  const prev = wasEditing ? apps.find(a=>a.id === editingId) : null;
+  let iconUrl = '';
+  if (iconMode === 'url'){
+    iconUrl = $('fIconUrl').value.trim();
+    if (!iconUrl){ $('modalSaveBtn').disabled = false; $('modalSaveBtn').textContent = 'Save'; showToast('err', 'Paste the image link, or choose Auto / Emoji.'); return; }
+  } else if (iconMode === 'auto'){
+    const keep = prev && prev.iconMode !== 'emoji' && prev.iconMode !== 'url' && prev.iconUrl && prev.url === url && !GOOGLE_FAVICON_SVC.test(prev.iconUrl);
+    if (keep) iconUrl = prev.iconUrl;                                                  // keep the icon we already found
+    else { $('modalSaveBtn').textContent = 'Detecting icon...'; try{ iconUrl = await detectIcon(url); }catch(e){ iconUrl = ''; } $('modalSaveBtn').textContent = 'Saving...'; }
+  }                                                                                    // emoji mode: no image at all
+  if (editingId){
+    const e = apps.find(a=>a.id === editingId);
+    if (e){ e.name = name; e.url = url; e.desc = desc; e.icon = selectedEmoji; e.iconUrl = iconUrl; e.iconMode = iconMode; e.embed = $('fEmbed').checked; }
+  } else {
+    apps.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), name, url, desc, icon: selectedEmoji, iconUrl, iconMode, embed: $('fEmbed').checked, addedAt: new Date().toISOString() });
+  }
+  const ok = await saveApps(wasEditing ? `Update app: ${name}` : `Add app: ${name}`);
+  $('modalSaveBtn').disabled = false; $('modalSaveBtn').textContent = 'Save';
+  if (ok){ closeModal(); warmConnections(); renderApps(); showToast(wasEditing ? 'update' : 'add', name); }
+  else { apps = backup; }
+});
+
+async function deleteApp(id){
+  const e = apps.find(a=>a.id === id);
+  if (!e) return;
+  if (!confirm(`Delete "${e.name}"?`)) return;
+  const backup = apps.slice();
+  apps = apps.filter(a=>a.id !== id);
+  const ok = await saveApps(`Delete app: ${e.name}`);
+  if (ok){ renderApps(); showToast('del', e.name); }
+  else { apps = backup; }
+}
+
+/* ===================== INSTALL ===================== */
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredPrompt = e; });
+window.addEventListener('appinstalled', ()=> $('installBtn').classList.add('app-hidden'));
+if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('installBtn').classList.add('app-hidden');
+$('installBtn').addEventListener('click', async ()=>{
+  if (!deferredPrompt){ showToast('update', 'Use "Add to Home Screen" in your browser menu.'); return; }
+  deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null;
+});
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', ()=> navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+
+/* ===================== INIT ===================== */
+const cached = readCache();
+if (cached && cached.length){ apps = cached; lastSig = JSON.stringify(apps); warmConnections(); }  // instant first paint
+applyAdminUI();
+loadApps(false);
+startPolling();
+</script>
+</body>
+</html>
