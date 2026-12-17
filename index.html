@@ -346,19 +346,132 @@
   @keyframes load{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
   #splash .status{font-size:12px; opacity:.85; margin-top:8px; min-height:16px;}
 
+  /* ============ BIGGER APPS ============ */
+  :root{--icon:96px;}
+  @media(min-width:560px){ :root{--icon:118px;} }
+  @media(min-width:760px){ :root{--icon:128px;} }
+  @media(max-width:350px){ :root{--icon:80px;} }
+  .grid{display:flex; flex-wrap:wrap; justify-content:center; gap:30px 22px; margin-top:28px;}
+  .tile{width:calc(var(--icon) + 36px); max-width:none; gap:10px;}
+  .label{font-size:14px; font-weight:700;}
+
+  /* ============ APP PIN LOCK SCREEN ============ */
+  body.locked .screen, body.locked .dock{visibility:hidden;}
+  #lock{position:fixed; inset:0; z-index:11000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+    padding:calc(var(--safe-t) + 12px) 16px calc(var(--safe-b) + 12px); color:#fff; text-align:center; overflow-y:auto;
+    background:radial-gradient(circle at 50% 32%, #f0832f 0%, #c8400e 42%, #5e1a06 100%); transition:opacity .55s ease, transform .55s ease;}
+  #lock.hide{opacity:0; transform:scale(1.05); pointer-events:none;}
+  #lock .scene{width:min(88vw, 400px, 50vh); aspect-ratio:1/1; flex:0 0 auto; filter:drop-shadow(0 14px 30px rgba(60,10,0,.45));}
+  #lock .lpanel{display:flex; flex-direction:column; align-items:center; gap:8px;}
+  #lock h1{margin:2px 0 0; font-size:20px; letter-spacing:2px; font-weight:800; text-shadow:0 2px 14px rgba(60,10,0,.4);}
+  #lock .sub2{font-size:12.5px; font-weight:600; opacity:.9; min-height:17px; transition:opacity .3s;}
+  .dots{display:flex; gap:12px; justify-content:center; height:16px; margin:8px 0 2px;}
+  .dots i{width:14px; height:14px; border-radius:50%; border:2px solid rgba(255,255,255,.85); transition:background .15s, transform .15s;}
+  .dots i.on{background:#fff; transform:scale(1.1);}
+  .dots.shake{animation:shake .42s;}
+  @keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+  .lmsg{min-height:17px; font-size:13px; font-weight:700; color:#ffe2b8;}
+  .keypad{display:grid; grid-template-columns:repeat(3,68px); gap:10px; margin-top:4px;}
+  .keypad button{height:52px; border-radius:16px; border:1px solid rgba(255,255,255,.32); background:rgba(255,255,255,.15); color:#fff;
+    font-size:22px; font-weight:700; cursor:pointer; font-family:inherit; transition:transform .12s var(--spring), background .15s;}
+  .keypad button:hover{background:rgba(255,255,255,.24);}
+  .keypad button:active{transform:scale(.9);}
+  .keypad button.ok{background:#fff; color:#c8400e;}
+  .keypad button.del{font-size:20px;}
+  .lfoot{font-size:11.5px; opacity:.75; margin-top:6px;}
+  @media(max-height:720px){ #lock .scene{width:min(80vw, 40vh);} .keypad button{height:44px;} .keypad{gap:8px;} #lock h1{font-size:17px;} }
+  @media(min-width:900px) and (min-height:600px){ #lock{flex-direction:row; gap:56px;} #lock .scene{width:min(46vw, 70vh, 520px);} #lock .lpanel{display:flex; flex-direction:column; align-items:center; gap:8px;} }
+
+  /* scene motion */
+  .scene .ring{transform-box:view-box; transform-origin:220px 220px; animation:spin 40s linear infinite;}
+  .scene .ring2{transform-box:view-box; transform-origin:220px 220px; animation:spin 60s linear infinite reverse;}
+  .scene .orbit{transform-box:view-box; transform-origin:220px 220px; animation:spin 5s linear infinite;}
+  .scene .hoist{transform-box:view-box; animation:hoist 5s ease-in-out infinite;}
+  @keyframes hoist{0%,100%{transform:translateX(-22px)}50%{transform:translateX(20px)}}
+  .scene .lift{transform-box:view-box; animation:lift 4s ease-in-out infinite;}
+  @keyframes lift{0%,100%{transform:translateY(16px)}45%,60%{transform:translateY(0)}}
+  .scene .beacon{animation:beacon .7s steps(1,end) infinite;}
+  @keyframes beacon{50%{fill:#ffd43b}}
+  .scene .beam{animation:beamA .7s steps(1,end) infinite;}
+  @keyframes beamA{50%{opacity:0}}
+  .scene .wave{fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; opacity:0; animation:wave 1.4s ease-out infinite;}
+  .scene .wave.w2{animation-delay:.3s} .scene .wave.w3{animation-delay:.6s}
+  @keyframes wave{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+  .scene .bub{opacity:0; animation:bub 7.5s ease-in-out infinite;}
+  .scene .bub.b2{animation-delay:2.5s} .scene .bub.b3{animation-delay:5s}
+  @keyframes bub{0%{opacity:0; transform:translateY(6px)}5%,28%{opacity:1; transform:none}33%,100%{opacity:0; transform:translateY(-4px)}}
+  .scene .talk{transform-box:fill-box; transform-origin:50% 100%; animation:talk .5s ease-in-out infinite alternate;}
+  @keyframes talk{to{transform:rotate(3deg)}}
+  .scene .wave-arm{transform-box:view-box; transform-origin:68px 272px; animation:waveArm .8s ease-in-out infinite alternate;}
+  @keyframes waveArm{from{transform:rotate(-25deg)}to{transform:rotate(20deg)}}
+  .scene .screen-glow{animation:hum 1.8s ease-in-out infinite;}
+  .scene .road{stroke-dasharray:14 12; animation:flow 1.2s linear infinite;}
+
+  @media(max-width:430px){ .dock{gap:8px; padding:10px 12px;} .dock-ico{width:44px; height:44px; font-size:20px;} .dock-btn span.t{font-size:10px;} }
+  /* ============ APP SIZE (slider: 1x .. 4x) + APP CARDS ============ */
+  :root{--sz:1;}
+  .grid{--isz:calc(var(--icon) * var(--sz)); gap:calc(22px + 8px * var(--sz)) calc(18px + 8px * var(--sz));}
+  .tile{width:calc(var(--isz) + 40px); padding:16px 12px calc(12px + 4px * var(--sz)); border-radius:calc(22px + 6px * var(--sz));
+    background:linear-gradient(180deg,#fffdf9,#fbefe0); border:1px solid var(--line); box-shadow:0 8px 22px rgba(120,50,10,.10);
+    transition:transform .3s var(--spring), box-shadow .3s ease;}
+  .tile:hover{transform:translateY(-6px); box-shadow:0 18px 36px rgba(120,50,10,.18);}
+  .icon{width:var(--isz); height:var(--isz); font-size:calc(var(--isz) * .5);
+    box-shadow:0 calc(6px + 4px * var(--sz)) calc(14px + 8px * var(--sz)) rgba(90,40,10,.22), inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 6px rgba(0,0,0,.1);}
+  .tile:hover .icon{transform:scale(1.04);}
+  .label{font-size:calc(12px + 3.5px * var(--sz)); line-height:1.25; -webkit-line-clamp:2; color:var(--pri-d);}
+  .badge{left:8px; top:8px;}
+  .screen{padding-bottom:calc(var(--safe-b) + 190px);}
+
+  .sizebar{position:fixed; z-index:19; left:50%; transform:translateX(-50%); bottom:calc(var(--safe-b) + 112px);
+    display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:999px; background:#fffaf3; border:1px solid var(--line);
+    box-shadow:0 8px 22px rgba(90,40,10,.14); font-size:12px; font-weight:700; color:var(--pri-d);}
+  .sizebar button{border:1px solid #f3cfae; background:var(--pri2); color:var(--pri-d); border-radius:999px; min-width:32px; height:30px; padding:0 10px;
+    font-weight:800; font-size:13px; cursor:pointer; font-family:inherit;}
+  .sizebar button:active{transform:scale(.92);}
+  .sizebar input{width:150px; accent-color:var(--pri); cursor:pointer;}
+  .sizebar span{white-space:nowrap;}
+  @media(max-width:430px){ .sizebar{gap:6px; padding:6px 8px;} .sizebar input{width:105px;} }
+  body.locked .sizebar{visibility:hidden;}
+
+  /* ============ COMPUTER: wide layout, big centred header ============ */
+  @media(min-width:900px){
+    .screen{max-width:1760px; padding-left:40px; padding-right:40px; padding-bottom:calc(var(--safe-b) + 130px);}
+    .hero{justify-content:center; text-align:center; min-height:250px; padding:26px 230px; border-radius:24px;}
+    .hero::before{background:radial-gradient(circle at 12% 50%, rgba(255,214,120,.3), transparent 30%), radial-gradient(circle at 88% 50%, rgba(255,214,120,.3), transparent 30%);}
+    .hero-text{flex:0 1 auto;}
+    .apptitle{font-size:19px; letter-spacing:3px; margin-bottom:6px;}
+    .clock{font-size:104px; letter-spacing:-3px;}
+    .clock small{font-size:28px;}
+    .date{font-size:20px; margin-top:6px;}
+    .brand{font-size:15px; padding:9px 20px;}
+    .hero-tf{position:absolute; top:50%; right:24px; width:200px; height:200px; margin:0; transform:translateY(-50%);}
+    .hero-tf-l{display:block !important; left:24px; right:auto;}
+    .sizebar{left:28px; transform:none; bottom:calc(var(--safe-b) + 28px);}
+  }
+  .hero-tf-l{display:none;}
+
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms !important; animation-delay:0s !important; transition-duration:.01ms !important;}
   }
 </style>
 </head>
-<body>
+<body class="locked">
 
-<div id="splash" role="status">
-  <div class="tf" data-tf aria-hidden="true"></div>
-  <h1>PUVVNL WORKSHOP BULLETIN</h1>
-  <p>EWC Varanasi</p>
-  <div class="bar"><i></i></div>
-  <div class="status" id="splashStatus">Transformer repair in progress…</div>
+<div id="lock">
+  <div class="scene tf" id="scene" aria-hidden="true"></div>
+  <div class="lpanel">
+    <h1>PUVVNL WORKSHOP BULLETIN</h1>
+    <div class="sub2" id="ticker">🔧 Transformer repair live · EWC Varanasi</div>
+    <div class="dots" id="dots"></div>
+    <div class="lmsg" id="lmsg">Enter App PIN</div>
+    <div class="keypad" id="keypad">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <button type="button" data-k="del" class="del" aria-label="Delete">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" class="ok" aria-label="Open">✓</button>
+    </div>
+    <div class="lfoot">Forgot PIN? Ask the workshop admin.</div>
+  </div>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <filter id="tfGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -371,6 +484,7 @@
 
 <main class="screen">
   <header class="hero">
+    <div class="hero-tf hero-tf-l tf" data-tf aria-hidden="true"></div>
     <div class="hero-text">
       <div class="apptitle">⚡ PUVVNL WORKSHOP BULLETIN</div>
       <div class="clock" id="clock">--:--</div>
@@ -395,11 +509,22 @@
   <div class="vbody"><div class="vload" id="vLoad"><div class="spin2"></div><div id="vLoadName">Opening...</div></div><iframe id="vFrame" title="App" allow="clipboard-write; fullscreen; downloads"></iframe></div>
 </div>
 
+<!-- APP SIZE -->
+<div class="sizebar" id="sizebar">
+  <span>App size</span>
+  <button type="button" id="szMinus" aria-label="Smaller">A−</button>
+  <input type="range" id="szRange" min="1" max="4" step="0.05" value="1" aria-label="App size">
+  <button type="button" id="szPlus" aria-label="Bigger">A+</button>
+  <button type="button" id="szFit" title="Fit 3 apps to the screen">Fit</button>
+</div>
+
 <!-- DOCK -->
 <nav class="dock" id="dock">
   <button class="dock-btn" id="installBtn"><div class="dock-ico">📲</div><span class="t">Install</span></button>
   <button class="dock-btn app-hidden" id="editBtn"><div class="dock-ico">✏️</div><span class="t" id="editBtnLabel">Edit</span></button>
   <button class="dock-btn app-hidden" id="autoIconBtn"><div class="dock-ico">🪄</div><span class="t">Auto Icons</span></button>
+  <button class="dock-btn app-hidden" id="addAppBtn"><div class="dock-ico">➕</div><span class="t">Add App</span></button>
+  <button class="dock-btn app-hidden" id="pinBtn"><div class="dock-ico">🔑</div><span class="t">App PIN</span></button>
   <button class="dock-btn" id="adminBtn"><div class="dock-ico" id="adminIco">🔒</div><span class="t" id="adminLabel">Admin</span></button>
 </nav>
 
@@ -424,6 +549,21 @@
   </div>
 </div>
 
+<!-- CHANGE APP PIN SHEET -->
+<div class="backdrop app-hidden" id="pinBackdrop">
+  <div class="sheet">
+    <h3>🔑 Change App PIN</h3>
+    <div class="sub">Everyone uses this PIN to open Workshop Bulletin. After changing it, tell your team the new PIN.</div>
+    <div class="field"><label>New App PIN (4 to 8 digits)</label><input type="password" id="newPin1" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+    <div class="field"><label>Type New PIN Again</label><input type="password" id="newPin2" inputmode="numeric" maxlength="8" autocomplete="off"></div>
+    <div id="pinErr" class="errbox app-hidden"></div>
+    <div class="actions">
+      <button class="btn cancel" id="pinCancel" type="button">Cancel</button>
+      <button class="btn save" id="pinSave" type="button">Change PIN</button>
+    </div>
+  </div>
+</div>
+
 <!-- ADMIN SHEET -->
 <div class="backdrop app-hidden" id="adminBackdrop">
   <div class="sheet">
@@ -436,7 +576,7 @@
       2. Deploy → New deployment → Web app → Execute as <b>Me</b>, Who has access <b>Anyone</b> → Deploy<br>
       3. Copy the Web App URL (ends with /exec)<br>
       4. Paste it into <b>BACKEND_URL</b> at the top of the script in index.html and upload index.html to GitHub<br>
-      5. Open the app, tap Admin, enter the PIN. Your current apps are copied to the sheet automatically.
+      5. Open the app with the App PIN (first time: 1912), tap Admin, enter the Admin PIN, then add apps.
     </div>
     <div id="adminErrBox" class="errbox app-hidden"></div>
     <div class="actions">
@@ -542,14 +682,172 @@ function tfSVG(){
 }
 document.querySelectorAll('[data-tf]').forEach(el => el.innerHTML = tfSVG());
 
-(function splash(){
-  const sp = $('splash'); if (!sp) return;
-  const msgs = ['Transformer repair in progress…', 'Checking HV bushings…', 'Testing current flow…', 'Loading your apps…'];
-  let k = 0; const mt = setInterval(()=>{ k = (k+1) % msgs.length; $('splashStatus').textContent = msgs[k]; }, 650);
-  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hide = ()=>{ clearInterval(mt); sp.classList.add('hide'); setTimeout(()=> sp.remove(), 600); };
-  sp.addEventListener('click', hide);
-  setTimeout(hide, reduce ? 600 : 2600);
+
+
+/* ===================== LIVE WORKSHOP SCENE (PIN screen) ===================== */
+function sceneSVG(){
+  const sp = (cx,cy,list,dur,base) => list.map((d,i)=>`<circle class="spark" cx="${cx}" cy="${cy}" r="${i%3?1.6:2.3}" style="--dx:${d[0]}px;--dy:${d[1]}px;animation-delay:${(base+i*0.07).toFixed(2)}s;animation-duration:${dur}s"/>`).join('');
+  const weld = sp(228,270,[[-14,-12],[-6,-20],[6,-18],[12,-8],[14,6],[4,14],[-10,10],[-16,-2],[10,-22]],.8,0);
+  const top  = sp(92,140,[[-10,-8],[8,-10],[0,-14],[-12,2],[12,0]],.7,.2);
+  const tx = (x,y,w,h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="url(#tfTank)"/>${[.25,.5,.75].map(f=>`<rect x="${x+w*f-1.5}" y="${y-7}" width="3" height="8" fill="url(#tfPorc)"/>`).join('')}<rect x="${x-3}" y="${y+4}" width="3" height="${h-8}" fill="url(#tfFin)"/><rect x="${x+w}" y="${y+4}" width="3" height="${h-8}" fill="url(#tfFin)"/>`;
+  const ring = '• PUVVNL • EWC VARANASI WORKSHOP • 1912 HELPLINE LIVE • TRANSFORMER REPAIR ';
+  return `<svg viewBox="0 0 440 440">
+<defs>
+  <clipPath id="scClip"><circle cx="220" cy="220" r="176"/></clipPath>
+  <linearGradient id="scSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd59a"/><stop offset=".5" stop-color="#f59a4a"/><stop offset="1" stop-color="#d8571c"/></linearGradient>
+  <linearGradient id="scGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a3516"/><stop offset="1" stop-color="#3e1707"/></linearGradient>
+  <radialGradient id="scIn" cx=".5" cy=".75" r=".8"><stop offset="0" stop-color="#ffd27a"/><stop offset=".55" stop-color="#b65a22"/><stop offset="1" stop-color="#5a240c"/></radialGradient>
+  <path id="scText" d="M220,220 m-203,0 a203,203 0 1,1 406,0 a203,203 0 1,1 -406,0"/>
+</defs>
+<circle cx="220" cy="220" r="214" fill="rgba(255,255,255,.08)"/>
+<g class="ring2"><text font-size="12.5" font-weight="800" letter-spacing="2.2" fill="#fff" fill-opacity=".9" font-family="Segoe UI,Arial"><textPath href="#scText" textLength="1268" lengthAdjust="spacing">${ring}${ring}</textPath></text></g>
+<g class="ring"><circle cx="220" cy="220" r="190" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 9"/></g>
+<g class="orbit"><circle cx="220" cy="30" r="4.5" fill="#fff6c8" filter="url(#tfGlow)"/></g>
+
+<g clip-path="url(#scClip)">
+  <rect x="0" y="0" width="440" height="440" fill="url(#scSky)"/>
+  <circle cx="332" cy="112" r="34" fill="#fff1c8" opacity=".75"/><circle cx="332" cy="112" r="58" fill="#fff1c8" opacity=".18"/>
+  <path d="M30 262 Q110 214 190 250 T360 236 T440 250 V300 H30Z" fill="#e0763a" opacity=".55"/>
+  <!-- live HT lines -->
+  <path d="M0 80 Q48 94 95 100 Q270 126 440 82" fill="none" stroke="#3a2418" stroke-width="1.6"/>
+  <path d="M0 92 Q48 104 95 110 Q270 136 440 94" fill="none" stroke="#3a2418" stroke-width="1.6"/>
+  <path class="flow" d="M0 80 Q48 94 95 100 Q270 126 440 82"/>
+  <path class="flow" d="M0 92 Q48 104 95 110 Q270 136 440 94" style="animation-delay:-.25s"/>
+  <!-- ground + road -->
+  <rect x="0" y="292" width="440" height="160" fill="url(#scGround)"/>
+  <rect x="0" y="326" width="440" height="30" fill="#2e1a10"/>
+  <line class="road" x1="0" y1="341" x2="440" y2="341" stroke="#ffcf7a" stroke-width="2" opacity=".7"/>
+
+  <!-- ===== WORKSHOP ===== -->
+  <polygon points="174,292 276,292 300,326 150,326" fill="#ffcf7a" opacity=".22"/>
+  <rect x="158" y="150" width="134" height="142" fill="#ecd6b6" stroke="#a0522d" stroke-width="2"/>
+  <polygon points="148,154 225,110 302,154" fill="#8a2c0e"/><polygon points="160,150 225,116 290,150" fill="#a53a14"/>
+  <rect x="174" y="158" width="102" height="20" rx="3" fill="#2a2118"/>
+  <text x="225" y="172" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffd27a" font-family="Segoe UI,Arial" letter-spacing=".8">EWC WORKSHOP</text>
+  <rect x="174" y="186" width="102" height="106" fill="url(#scIn)"/>
+  <rect x="170" y="182" width="110" height="8" fill="#6b2a10"/>
+  <line x1="176" y1="198" x2="274" y2="198" stroke="#3b2a20" stroke-width="4"/>
+  <g class="hoist">
+    <rect x="217" y="195" width="16" height="7" rx="1.5" fill="#ffb000"/>
+    <line x1="225" y1="202" x2="225" y2="216" stroke="#2a2118" stroke-width="1.5"/>
+    ${tx(214,222,22,16)}
+  </g>
+  ${tx(188,250,38,40)}
+  <rect x="196" y="262" width="22" height="10" rx="1.5" fill="#2a3440"/>
+  <!-- welder -->
+  <circle cx="248" cy="252" r="6" fill="#c68a5a"/><path d="M241 250 a7 7 0 0 1 14 0 z" fill="#ffd43b"/>
+  <rect x="240" y="258" width="16" height="22" rx="4" fill="#e8590c"/><rect x="240" y="266" width="16" height="3" fill="#ffe066"/>
+  <rect x="242" y="280" width="5" height="12" fill="#2a2118"/><rect x="250" y="280" width="5" height="12" fill="#2a2118"/>
+  <line x1="242" y1="264" x2="230" y2="270" stroke="#c68a5a" stroke-width="4" stroke-linecap="round"/>
+  <circle class="torch" cx="228" cy="270" r="6" fill="#fff6c8"/>
+  ${weld}
+
+  <!-- ===== 1912 TRUCK replacing pole transformer ===== -->
+  <rect x="90" y="96" width="7" height="200" fill="#6b4a33"/>
+  <line x1="74" y1="104" x2="114" y2="104" stroke="#3b2a20" stroke-width="3"/>
+  <rect x="68" y="172" width="52" height="5" fill="#4c3524"/>
+  <line x1="150" y1="294" x2="108" y2="118" stroke="#ffb000" stroke-width="7" stroke-linecap="round"/>
+  <line x1="150" y1="294" x2="108" y2="118" stroke="#d48a00" stroke-width="2"/>
+  <circle cx="150" cy="294" r="5" fill="#2a2118"/>
+  <line x1="108" y1="118" x2="108" y2="160" stroke="#2a2118" stroke-width="1.4"/>
+  <g class="lift">
+    <line x1="108" y1="134" x2="80" y2="146" stroke="#2a2118" stroke-width="1.2"/><line x1="108" y1="134" x2="112" y2="146" stroke="#2a2118" stroke-width="1.2"/>
+    ${tx(78,146,34,24)}
+    ${top}
+  </g>
+  <rect x="100" y="294" width="92" height="30" rx="3" fill="#f6f1ea"/>
+  <rect x="100" y="306" width="92" height="6" fill="#c8400e"/>
+  <text x="146" y="304" text-anchor="middle" font-size="11" font-weight="900" fill="#c8400e" font-family="Segoe UI,Arial">1912</text>
+  <text x="146" y="321" text-anchor="middle" font-size="6.5" font-weight="800" fill="#2a2118" font-family="Segoe UI,Arial">PUVVNL</text>
+  <path d="M192 300 h22 q10 0 12 10 v14 h-34z" fill="#c8400e"/>
+  <path d="M197 304 h14 q6 0 7 7 h-21z" fill="#bfe3ff"/>
+  <rect x="200" y="293" width="10" height="5" rx="2" class="beacon" fill="#ff3b30"/>
+  <path class="beam" d="M205 293 L188 274 L222 274 Z" fill="#ffd43b" opacity=".35"/>
+  <circle cx="122" cy="326" r="10" fill="#1d1d1d"/><circle cx="122" cy="326" r="4" fill="#9aa3ad"/>
+  <circle cx="208" cy="326" r="10" fill="#1d1d1d"/><circle cx="208" cy="326" r="4" fill="#9aa3ad"/>
+  <!-- lineman guiding -->
+  <circle cx="74" cy="262" r="6" fill="#c68a5a"/><path d="M67 260 a7 7 0 0 1 14 0 z" fill="#ffd43b"/>
+  <rect x="67" y="268" width="14" height="20" rx="4" fill="#ff8c1a"/><rect x="67" y="275" width="14" height="3" fill="#fff"/>
+  <rect x="68" y="288" width="5" height="12" fill="#2a2118"/><rect x="75" y="288" width="5" height="12" fill="#2a2118"/>
+  <g class="wave-arm"><line x1="68" y1="272" x2="56" y2="258" stroke="#c68a5a" stroke-width="4" stroke-linecap="round"/></g>
+
+  <!-- ===== 1912 CUSTOMER CARE ===== -->
+  <rect x="300" y="206" width="72" height="88" rx="8" fill="#fff6ea" stroke="#c8400e" stroke-width="2"/>
+  <rect x="314" y="212" width="44" height="15" rx="4" fill="#c8400e"/>
+  <text x="336" y="223.5" text-anchor="middle" font-size="10" font-weight="900" fill="#fff" font-family="Segoe UI,Arial">1912</text>
+  <rect x="340" y="244" width="26" height="19" rx="2" fill="#2a3440"/><rect class="screen-glow" x="343" y="247" width="20" height="13" fill="#7fd4ff"/>
+  <rect x="351" y="263" width="4" height="6" fill="#2a3440"/>
+  <g class="talk">
+    <rect x="310" y="256" width="24" height="16" rx="7" fill="#1d4ed8"/>
+    <circle cx="322" cy="246" r="8" fill="#c68a5a"/>
+    <path d="M314 243 a8 8 0 0 1 16 0 q-8 -5 -16 0z" fill="#2a2118"/>
+    <path d="M313 247 a9 9 0 0 1 18 0" fill="none" stroke="#111" stroke-width="2"/>
+    <rect x="311" y="245" width="4" height="6" rx="1.5" fill="#111"/>
+    <path d="M313 251 q2 5 8 4" fill="none" stroke="#111" stroke-width="1.5"/>
+  </g>
+  <rect x="304" y="270" width="64" height="5" fill="#7a4a2a"/>
+  <rect x="308" y="275" width="3" height="18" fill="#7a4a2a"/><rect x="362" y="275" width="3" height="18" fill="#7a4a2a"/>
+  <path class="wave" d="M306 250 a6 6 0 0 1 0 8"/><path class="wave w2" d="M302 246 a11 11 0 0 1 0 16"/><path class="wave w3" d="M298 242 a16 16 0 0 1 0 24"/>
+  <g class="bub"><rect x="296" y="176" width="82" height="22" rx="11" fill="#fff"/><path d="M318 197 l4 7 l5 -7z" fill="#fff"/><text x="337" y="191" text-anchor="middle" font-size="9.5" font-weight="800" fill="#c8400e" font-family="Segoe UI,Arial">Hello, 1912 📞</text></g>
+  <g class="bub b2"><rect x="290" y="176" width="90" height="22" rx="11" fill="#fff"/><path d="M318 197 l4 7 l5 -7z" fill="#fff"/><text x="335" y="191" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0f8a5f" font-family="Segoe UI,Arial">Complaint noted ✓</text></g>
+  <g class="bub b3"><rect x="292" y="176" width="88" height="22" rx="11" fill="#fff"/><path d="M318 197 l4 7 l5 -7z" fill="#fff"/><text x="336" y="191" text-anchor="middle" font-size="9.5" font-weight="800" fill="#2a2118" font-family="Segoe UI,Arial">Team on the way 🚚</text></g>
+</g>
+<circle cx="220" cy="220" r="176" fill="none" stroke="#fff" stroke-width="4" stroke-opacity=".92"/>
+</svg>`;
+}
+
+/* ===================== APP PIN LOCK ===================== */
+const CODE_KEY = 'wb_code', HASH_KEY = 'wb_code_h';
+let appCode = '';
+try{ appCode = sessionStorage.getItem(CODE_KEY) || ''; }catch(e){}
+let typed = '';
+async function sha(s){ try{ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('wb|' + s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }catch(e){ return ''; } }
+function drawDots(){ const n = Math.max(4, typed.length); $('dots').innerHTML = Array.from({length:n}, (_,i)=>`<i class="${i < typed.length ? 'on' : ''}"></i>`).join(''); }
+function lockMsg(m){ $('lmsg').textContent = m; }
+function isLocked(){ return document.body.classList.contains('locked'); }
+async function rememberCode(c){ appCode = c; try{ sessionStorage.setItem(CODE_KEY, c); }catch(e){} const h = await sha(c); if (h) try{ localStorage.setItem(HASH_KEY, h); }catch(e){} }
+function unlockUI(){ document.body.classList.remove('locked'); $('lock').classList.add('hide'); typed = ''; drawDots(); if (typeof applySize === 'function' && !savedSize()) applySize(); }
+function relock(msg){
+  appCode = ''; try{ sessionStorage.removeItem(CODE_KEY); }catch(e){}
+  typed = ''; drawDots(); lockMsg(msg || 'Enter App PIN');
+  document.body.classList.add('locked'); $('lock').classList.remove('hide');
+}
+let busyLogin = false;
+async function tryLogin(){
+  if (busyLogin || !typed) return;
+  if (!BACKEND_URL){ lockMsg('Google Sheet link not set in index.html'); return; }
+  busyLogin = true; lockMsg('Checking…');
+  const code = typed;
+  try{
+    const j = await callBackend({ action:'login', code });
+    await rememberCode(code); applyList(j.apps || []); unlockUI();
+  }catch(e){
+    if (e.offline){
+      const h = localStorage.getItem(HASH_KEY);
+      if (h && h === await sha(code)){ await rememberCode(code); unlockUI(); renderApps(); showToast('err', 'No internet. Showing the saved app list.'); }
+      else { lockMsg('No internet. Try again.'); }
+    } else {
+      typed = ''; drawDots(); lockMsg(/pin/i.test(e.message) ? 'Wrong PIN. Try again.' : e.message);
+      const d = $('dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
+    }
+  }finally{ busyLogin = false; }
+}
+function keyIn(k){
+  if (k === 'del'){ typed = typed.slice(0,-1); }
+  else if (k === 'ok'){ tryLogin(); return; }
+  else if (/^\d$/.test(k) && typed.length < 8){ typed += k; }
+  drawDots(); if (typed) lockMsg('Enter App PIN');
+}
+$('keypad').addEventListener('click', e=>{ const b = e.target.closest('button[data-k]'); if (b) keyIn(b.dataset.k); });
+document.addEventListener('keydown', e=>{
+  if (!isLocked()) return;
+  if (/^\d$/.test(e.key)) keyIn(e.key); else if (e.key === 'Backspace') keyIn('del'); else if (e.key === 'Enter') keyIn('ok');
+});
+$('scene').innerHTML = sceneSVG();
+drawDots();
+(function ticker(){
+  const t = ['🔧 Transformer repair live · EWC Varanasi', '🚚 1912 team replacing transformer', '📞 1912 helpline live', '⚡ Power restored faster, together'];
+  let i = 0; setInterval(()=>{ if (!isLocked()) return; i = (i+1) % t.length; const el = $('ticker'); el.style.opacity = 0; setTimeout(()=>{ el.textContent = t[i]; el.style.opacity = 1; }, 300); }, 3000);
 })();
 
 /* ===================== CLOCK ===================== */
@@ -607,46 +905,26 @@ function warmConnections(){
   });
 }
 
-async function fetchFileList(){
-  const r = await fetch('./' + DATA_FILE + '?t=' + Date.now(), { cache:'no-store' });
-  if (!r.ok) throw new Error('apps.json ' + r.status);
-  const j = await r.json(); return Array.isArray(j.apps) ? j.apps : [];
-}
-let backendErr = '';
-async function loadApps(silent){
-  if (apps.length && Date.now() < holdFetchUntil) return;
-  let list = null, fileErr = '';
-  backendErr = '';
-  if (BACKEND_URL){
-    try{
-      const r = await fetch(BACKEND_URL + '?action=apps&t=' + Date.now());
-      const t = await r.text();
-      let j; try{ j = JSON.parse(t); }catch(e){ throw new Error('the link did not return data (check "Who has access: Anyone" and that the URL ends with /exec)'); }
-      if (!j.ok) throw new Error(j.error || 'backend error');
-      list = Array.isArray(j.apps) ? j.apps : [];
-      backendEmpty = !list.length;
-    }catch(e){ backendErr = e.message || String(e); list = null; }
-  }
-  // Sheet empty (first setup), sheet not reachable, or no backend: use the starter list from apps.json.
-  if (!list || !list.length){
-    try{ const f = await fetchFileList(); if (f.length || !list) list = f; }catch(e){ fileErr = e.message || String(e); }
-  }
-  if (Date.now() < holdFetchUntil) return;
-  if (!list){
-    if (!silent && !apps.length){
-      if (location.protocol === 'file:') showToast('err', 'Opened as a file from your computer. Upload to GitHub Pages and open the github.io link instead.');
-      else showToast('err', 'Could not load apps.' + (backendErr ? ' Google Sheet: ' + backendErr + '.' : '') + (fileErr ? ' apps.json: ' + fileErr + '.' : ''));
-    }
-    return;
-  }
-  if (backendErr && !silent) showToast('err', 'Google Sheet not reachable (' + backendErr + '). Showing apps.json list.');
-  apps = list;
+function applyList(list){
+  apps = Array.isArray(list) ? list : [];
   const sig = JSON.stringify(apps);
   if (sig === lastSig) return;
   lastSig = sig;
   writeCache();
   warmConnections();
   renderApps();
+  if (!savedSize()) applySize();
+}
+async function loadApps(silent){
+  if (!appCode || !BACKEND_URL) return;
+  try{
+    const j = await callBackend({ action:'list', code: appCode });
+    applyList(j.apps || []);
+  }catch(e){
+    if (e.offline){ if (!silent && !apps.length) showToast('err', 'No internet. Showing the saved app list.'); return; }
+    if (/app pin/i.test(e.message)){ relock('App PIN was changed. Enter the new PIN.'); return; }
+    if (!silent) showToast('err', 'Could not load apps: ' + e.message);
+  }
 }
 
 function startPolling(){
@@ -660,8 +938,8 @@ let firstRender = true;
 function renderApps(){
   const grid = $('appGrid');
   const list = apps.slice().sort((a,b)=> (a.name||'').localeCompare(b.name||''));
-  $('emptyState').classList.toggle('app-hidden', list.length > 0 || !!adminCfg);
-  $('emptyMsg').textContent = 'Unlock admin mode to add the first app.';
+  $('emptyState').classList.toggle('app-hidden', list.length > 0);
+  $('emptyMsg').textContent = adminCfg ? 'Tap ➕ Add App below to add the first app.' : 'Ask the admin to add apps.';
   grid.innerHTML = '';
 
   const frag = document.createDocumentFragment();
@@ -680,14 +958,6 @@ function renderApps(){
     frag.appendChild(el);
   });
 
-  if (adminCfg){
-    const add = document.createElement('a');
-    add.className = 'tile add'; add.href = '#'; add.style.setProperty('--i', list.length);
-    if (!firstRender){ add.style.animationDelay = '0s'; add.classList.add('instant'); }
-    add.innerHTML = `<div class="icon"><span>+</span></div><div class="label">Add App</div>`;
-    add.addEventListener('click', e=>{ e.preventDefault(); openModal(null); });
-    frag.appendChild(add);
-  }
   grid.appendChild(frag);
   if (list.length) firstRender = false;
 }
@@ -824,7 +1094,7 @@ function setEditMode(on){
   $('editBtn').querySelector('.dock-ico').textContent = editMode ? '✅' : '✏️';
 }
 $('editBtn').addEventListener('click', ()=> setEditMode(!editMode));
-document.addEventListener('keydown', e=>{ if (e.key === 'Escape'){ if (viewerOpen) closeViewerNow(); if (editMode) setEditMode(false); closeModal(); $('adminBackdrop').classList.add('app-hidden'); } });
+document.addEventListener('keydown', e=>{ if (e.key === 'Escape'){ if (viewerOpen) closeViewerNow(); if (editMode) setEditMode(false); closeModal(); closePin(); $('adminBackdrop').classList.add('app-hidden'); } });
 
 
 /* ===================== ADMIN ===================== */
@@ -834,6 +1104,8 @@ function loadAdminCfg(){
 function applyAdminUI(){
   $('editBtn').classList.toggle('app-hidden', !adminCfg);
   $('autoIconBtn').classList.toggle('app-hidden', !adminCfg);
+  $('addAppBtn').classList.toggle('app-hidden', !adminCfg);
+  $('pinBtn').classList.toggle('app-hidden', !adminCfg);
   $('adminIco').textContent = adminCfg ? '🔓' : '🔒';
   $('adminLabel').textContent = adminCfg ? 'Lock' : 'Admin';
   $('adminBtn').classList.toggle('on', !!adminCfg);
@@ -862,8 +1134,10 @@ $('cfgPin').addEventListener('keydown', e=>{ if (e.key === 'Enter') $('adminSave
 
 async function callBackend(body){
   // text/plain body = no CORS preflight, which Apps Script cannot answer.
-  const r = await fetch(BACKEND_URL, { method:'POST', body: JSON.stringify(body) });
-  const j = await r.json();
+  let r;
+  try{ r = await fetch(BACKEND_URL, { method:'POST', body: JSON.stringify(body) }); }
+  catch(e){ const x = new Error('offline'); x.offline = true; throw x; }
+  let j; try{ j = await r.json(); }catch(e){ throw new Error('Google Sheet link did not answer properly (Deploy as Web app, access: Anyone)'); }
   if (!j.ok) throw new Error(j.error || 'Backend error');
   return j;
 }
@@ -880,10 +1154,6 @@ $('adminSaveBtn').addEventListener('click', async ()=>{
     $('adminBackdrop').classList.add('app-hidden');
     applyAdminUI();
     showToast('add', 'Admin mode unlocked');
-    // First setup: copy the starter list from apps.json into the Google Sheet.
-    if (backendEmpty && apps.length){
-      if (await saveApps('import')){ backendEmpty = false; showToast('add', apps.length + ' apps copied to Google Sheet'); }
-    }
   }catch(e){
     showAdminErr(/pin/i.test(e.message) ? 'Wrong PIN.' : ('Could not reach the Google Sheet: ' + (e.message || e)));
   }finally{
@@ -905,6 +1175,31 @@ async function saveApps(message){
   }
 }
 
+
+
+/* ===================== DOCK: ADD APP + CHANGE APP PIN ===================== */
+$('addAppBtn').addEventListener('click', ()=>{ setEditMode(false); openModal(null); });
+function closePin(){ $('pinBackdrop').classList.add('app-hidden'); }
+$('pinBtn').addEventListener('click', ()=>{
+  $('newPin1').value = ''; $('newPin2').value = ''; $('pinErr').classList.add('app-hidden');
+  $('pinBackdrop').classList.remove('app-hidden'); setTimeout(()=> $('newPin1').focus(), 80);
+});
+$('pinCancel').addEventListener('click', closePin);
+$('pinBackdrop').addEventListener('click', e=>{ if (e.target.id === 'pinBackdrop') closePin(); });
+$('newPin2').addEventListener('keydown', e=>{ if (e.key === 'Enter') $('pinSave').click(); });
+$('pinSave').addEventListener('click', async ()=>{
+  const a = $('newPin1').value.trim(), b = $('newPin2').value.trim();
+  const err = m => { $('pinErr').textContent = m; $('pinErr').classList.remove('app-hidden'); };
+  if (!/^\d{4,8}$/.test(a)) return err('PIN must be 4 to 8 digits (numbers only).');
+  if (a !== b) return err('The two PINs do not match.');
+  if (!adminCfg) return err('Unlock admin mode first.');
+  $('pinSave').disabled = true; $('pinSave').textContent = 'Saving...';
+  try{
+    await callBackend({ action:'setAppPin', pin: adminCfg.pin, newCode: a });
+    await rememberCode(a); closePin(); showToast('update', 'App PIN changed. Tell your team the new PIN.');
+  }catch(e){ err(e.offline ? 'No internet. Try again.' : (/pin/i.test(e.message) && !/digits/.test(e.message) ? 'Admin PIN was changed. Lock and unlock admin again.' : e.message)); }
+  finally{ $('pinSave').disabled = false; $('pinSave').textContent = 'Change PIN'; }
+});
 
 /* ===================== AUTO-DETECT THE APP'S OWN ICON (admin only, one-time, result saved in apps.json) ===================== */
 const DEFAULT_GAS_ICON = /ssl\.gstatic\.com\/docs\/script\/images\/favicon/i;
@@ -1081,6 +1376,35 @@ async function deleteApp(id){
   else { apps = backup; }
 }
 
+
+/* ===================== APP SIZE (1x smallest .. 4x biggest) ===================== */
+const SZ_KEY = 'wb_app_size';
+function fitScale(){
+  const base = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--icon')) || 96;
+  const W = Math.min(window.innerWidth, 1760) - (window.innerWidth >= 900 ? 80 : 44);
+  const n = Math.max(1, Math.min(3, apps.length || 3));
+  const gap = 46;
+  const byW = ((W - (n - 1) * gap) / n - 40 - 28) / base;
+  const hero = document.querySelector('.hero');
+  const top = hero ? hero.getBoundingClientRect().bottom + window.scrollY : 260;
+  const byH = (window.innerHeight - top - 220) / base;
+  return Math.max(1, Math.min(4, Math.min(byW, byH)));
+}
+function setSize(v, save){
+  v = Math.max(1, Math.min(4, +v || 1));
+  document.documentElement.style.setProperty('--sz', v.toFixed(2));
+  $('szRange').value = v;
+  if (save){ try{ localStorage.setItem(SZ_KEY, String(v)); }catch(e){} }
+}
+function savedSize(){ try{ const v = parseFloat(localStorage.getItem(SZ_KEY)); return v >= 1 ? v : 0; }catch(e){ return 0; } }
+function applySize(){ const v = savedSize(); setSize(v || fitScale(), false); }
+$('szRange').addEventListener('input', e => setSize(e.target.value, true));
+$('szMinus').addEventListener('click', ()=> setSize(+$('szRange').value - 0.25, true));
+$('szPlus').addEventListener('click', ()=> setSize(+$('szRange').value + 0.25, true));
+$('szFit').addEventListener('click', ()=>{ try{ localStorage.removeItem(SZ_KEY); }catch(e){} applySize(); });
+let szTimer = null;
+window.addEventListener('resize', ()=>{ clearTimeout(szTimer); szTimer = setTimeout(()=>{ if (!savedSize()) applySize(); }, 150); });
+
 /* ===================== INSTALL ===================== */
 let deferredPrompt;
 window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredPrompt = e; });
@@ -1096,9 +1420,10 @@ if ('serviceWorker' in navigator){
 
 /* ===================== INIT ===================== */
 const cached = readCache();
-if (cached && cached.length){ apps = cached; lastSig = JSON.stringify(apps); warmConnections(); }  // instant first paint
+if (cached && cached.length){ apps = cached; lastSig = JSON.stringify(apps); warmConnections(); }
 applyAdminUI();
-loadApps(false);
+applySize();
+if (appCode){ unlockUI(); loadApps(false); }   // already opened in this session (e.g. page refresh)
 startPolling();
 </script>
 </body>
