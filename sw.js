@@ -1,4 +1,4 @@
-const CACHE = 'workshop-bulletin-v5';
+const CACHE = 'workshop-bulletin-v6';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 // apps.json is never cached: it must always come fresh from the network.
 
