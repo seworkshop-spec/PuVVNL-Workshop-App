@@ -1,7 +1,6 @@
-const CACHE = 'workshop-bulletin-v3';
+const CACHE = 'workshop-bulletin-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
-// apps.json is intentionally NOT cached here: it must always come fresh from the network
-// so newly added apps show up immediately for every viewer.
+// apps.json is never cached: it must always come fresh from the network.
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
@@ -18,9 +17,20 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   const url = new URL(req.url);
-  // Only handle same-origin GETs. Everything else (other apps, GitHub API, apps.json) goes straight to network.
   if (req.method !== 'GET' || url.origin !== location.origin || url.pathname.endsWith('apps.json')) return;
-  // Stale-while-revalidate: show the cached copy instantly, refresh it in the background.
+  const isPage = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+  if (isPage){
+    // Network first: a new index.html uploaded to GitHub shows up on the very next open.
+    // The cached copy is used only when offline.
+    e.respondWith(
+      fetch(req, { cache: 'no-store' }).then(res => {
+        if (res && res.ok){ const c = res.clone(); caches.open(CACHE).then(cache => cache.put(req, c)); }
+        return res;
+      }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
+    );
+    return;
+  }
+  // Icons / manifest: cached copy instantly, refreshed in the background.
   e.respondWith(
     caches.open(CACHE).then(cache =>
       cache.match(req).then(cached => {

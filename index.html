@@ -1091,7 +1091,7 @@ $('installBtn').addEventListener('click', async ()=>{
   deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null;
 });
 if ('serviceWorker' in navigator){
-  window.addEventListener('load', ()=> navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  window.addEventListener('load', ()=> navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));
 }
 
 /* ===================== INIT ===================== */
