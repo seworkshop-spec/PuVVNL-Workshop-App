@@ -1,6 +1,6 @@
 # PUVVNL WORKSHOP BULLETIN
 
-All EWD Azamgarh apps in one place: TF Tracker, Workshop Bulletin, Material Distributor, DT Report, SAP and the rest.
+All EWC Varanasi apps in one place: TF Tracker, Workshop Bulletin, Material Distributor, DT Report, SAP and the rest.
 The app list is kept in a Google Sheet, so when the admin adds an app, everyone sees it within 30 seconds.
 
 ## Setup process (one time, about 10 minutes)
@@ -30,8 +30,8 @@ The app list is kept in a Google Sheet, so when the admin adds an app, everyone 
 
 ### Step 4: First admin login
 1. Open the app and tap **Admin** → enter your PIN → Unlock.
-2. Your current 8 apps (from apps.json) are copied into the Google Sheet automatically.
-3. Tap **+ Add App** to add Workshop Bulletin, Mat Distributor and any other app with its link.
+2. The list starts empty. Tap **+ Add App** and add TF Tracker, Workshop Bulletin, Mat Distributor and any other app with its link.
+3. If the Google Sheet's **Apps** tab already has old apps from an earlier setup, delete those rows (keep row 1, the headings).
 4. Tap **Install** (or "Add to Home Screen" in the browser menu) on each phone.
 
 ## Daily use

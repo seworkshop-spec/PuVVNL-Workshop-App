@@ -1,11 +1,11 @@
 {
   "name": "PUVVNL Workshop Bulletin",
   "short_name": "Workshop Bulletin",
-  "description": "PUVVNL Workshop Bulletin - all EWD Azamgarh apps in one place",
+  "description": "PUVVNL Workshop Bulletin - all EWC Varanasi apps in one place",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0b1d33",
-  "theme_color": "#0b1d33",
+  "background_color": "#faf3e8",
+  "theme_color": "#9a2e10",
   "orientation": "portrait-primary",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
