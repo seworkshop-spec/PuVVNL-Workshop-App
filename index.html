@@ -827,7 +827,10 @@ async function tryLogin(){
       if (h && h === await sha(code)){ await rememberCode(code); unlockUI(); renderApps(); showToast('err', 'No internet. Showing the saved app list.'); }
       else { lockMsg('No internet. Try again.'); }
     } else {
-      typed = ''; drawDots(); lockMsg(/pin/i.test(e.message) ? 'Wrong PIN. Try again.' : e.message);
+      typed = ''; drawDots();
+      // Old Code.gs (before App PIN existed) answers every login with the ADMIN message "Wrong PIN".
+      if (e.message === 'Wrong PIN') lockMsg('Google Sheet code is OLD. Paste new Code.gs and Deploy → New version.');
+      else lockMsg(/pin/i.test(e.message) ? 'Wrong PIN. Try again.' : e.message);
       const d = $('dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
     }
   }finally{ busyLogin = false; }
