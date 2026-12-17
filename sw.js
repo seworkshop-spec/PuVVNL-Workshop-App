@@ -1,5 +1,5 @@
-const CACHE = 'workshop-bulletin-v4';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'workshop-bulletin-v5';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 // apps.json is never cached: it must always come fresh from the network.
 
 self.addEventListener('install', e => {

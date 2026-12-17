@@ -28,15 +28,18 @@ The app list is kept in a Google Sheet, so when the admin adds an app, everyone 
 3. Go to Settings → Pages → Source: "Deploy from a branch", Branch: `main`, folder `/ (root)` → Save.
 4. After 1–2 minutes the app opens at `https://<your-github-username>.github.io/PUVVNL-WORKSHOP-BULLETIN/`
 
-### Step 4: First admin login
-1. Open the app and tap **Admin** → enter your PIN → Unlock.
-2. The list starts empty. Tap **+ Add App** and add TF Tracker, Workshop Bulletin, Mat Distributor and any other app with its link.
-3. If the Google Sheet's **Apps** tab already has old apps from an earlier setup, delete those rows (keep row 1, the headings).
-4. Tap **Install** (or "Add to Home Screen" in the browser menu) on each phone.
+### Step 4: First login
+1. Open the app. On the PIN screen enter the **App PIN** (first time: **1912**).
+2. Tap **Admin** → enter your **Admin PIN** (ADMIN_PIN in Code.gs) → Unlock.
+3. The list starts empty. Tap **➕ Add App** (bottom bar) and add TF Tracker, Workshop Bulletin, Mat Distributor and any other app with its link.
+4. If the Google Sheet's **Apps** tab already has old apps from an earlier setup, delete those rows (keep row 1, the headings).
+5. Tap **Install** (or "Add to Home Screen" in the browser menu) on each phone.
 
 ## Daily use
+- **Open the app:** enter the App PIN on the workshop screen.
+- **Change the App PIN:** Admin → 🔑 **App PIN** (bottom bar). Everyone must use the new PIN from then on.
 - **Open an app:** tap it. Apps with "Open inside Workshop Bulletin" ticked open inside with a ‹ Home button.
-- **Add:** Admin → + Add App. **Edit / delete:** Admin → Edit (or long-press an icon).
+- **Add:** Admin → ➕ Add App (bottom bar). **Edit / delete:** Admin → Edit (or long-press an icon).
 - **Lock:** tap Lock when done, so others cannot change the list on that phone.
 - Every change is recorded in the **Log** tab of the Google Sheet.
 

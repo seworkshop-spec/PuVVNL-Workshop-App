@@ -1,9 +1,11 @@
 // PUVVNL WORKSHOP BULLETIN - Google Sheet backend (Apps Script)
 // Paste into Extensions > Apps Script of a Google Sheet, then Deploy > New deployment > Web app
 // (Execute as: Me, Who has access: Anyone). Copy the /exec URL into BACKEND_URL in index.html.
+// After changing this code: Deploy > Manage deployments > pencil > Version: New version > Deploy (same URL).
 
-const ADMIN_PIN = '1234';   // ← CHANGE THIS. Needed to add / edit / delete apps.
-const SHEET_ID = '';        // Optional: Google Sheet ID. Leave empty if this script is inside the sheet.
+const ADMIN_PIN = '1234';        // ← CHANGE THIS. Needed to add / edit / delete apps and to change the App PIN.
+const DEFAULT_APP_PIN = '1912';  // PIN to OPEN the app, until the admin changes it inside the app.
+const SHEET_ID = '';             // Optional: Google Sheet ID. Leave empty if this script is inside the sheet.
 const COLS = ['id', 'name', 'url', 'desc', 'icon', 'iconUrl', 'iconMode', 'embed', 'addedAt'];
 
 function ss_() { return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive(); }
@@ -14,6 +16,7 @@ function sh_() {
   return s;
 }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function appPin_() { return PropertiesService.getScriptProperties().getProperty('APP_PIN') || DEFAULT_APP_PIN; }
 
 function readApps_() {
   const s = sh_(), n = s.getLastRow();
@@ -29,18 +32,33 @@ function readApps_() {
     });
 }
 
-function doGet(e) {
-  const a = (e && e.parameter && e.parameter.action) || '';
-  if (a === 'apps') return out_({ ok: true, apps: readApps_() });
-  return out_({ ok: true, hello: 'PUVVNL Workshop Bulletin backend is running' });
+function doGet() {
+  return out_({ ok: true, hello: 'PUVVNL Workshop Bulletin backend is running', version: 2, appPin: 'enabled' });
 }
 
 function doPost(e) {
+  let b;
+  try { b = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, error: 'bad request' }); }
+
+  // Open the app: needs the App PIN
+  if (b.action === 'login' || b.action === 'list') {
+    if (String(b.code || '') !== appPin_()) { Utilities.sleep(1200); return out_({ ok: false, error: 'Wrong app PIN' }); }
+    return out_({ ok: true, apps: readApps_() });
+  }
+
+  // Everything else needs the Admin PIN
+  if (String(b.pin || '') !== String(ADMIN_PIN)) { Utilities.sleep(1200); return out_({ ok: false, error: 'Wrong PIN' }); }
+  if (b.action === 'check') return out_({ ok: true });
+
   const L = LockService.getScriptLock(); L.waitLock(30000);
   try {
-    const b = JSON.parse(e.postData.contents);
-    if (String(b.pin) !== String(ADMIN_PIN)) return out_({ ok: false, error: 'Wrong PIN' });
-    if (b.action === 'check') return out_({ ok: true });
+    if (b.action === 'setAppPin') {
+      const c = String(b.newCode || '');
+      if (!/^\d{4,8}$/.test(c)) return out_({ ok: false, error: 'App PIN must be 4 to 8 digits' });
+      PropertiesService.getScriptProperties().setProperty('APP_PIN', c);
+      log_('App PIN changed', readApps_().length);
+      return out_({ ok: true });
+    }
     if (b.action !== 'save' || !Array.isArray(b.apps)) return out_({ ok: false, error: 'bad action' });
     const rows = b.apps
       .filter(x => x && x.name && /^https?:\/\//i.test(String(x.url || '')))
