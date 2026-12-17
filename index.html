@@ -452,6 +452,30 @@
   }
   .hero-tf-l{display:none;}
 
+  /* ============ PIN SCREEN SIZING: fills the phone, big on computer ============ */
+  #lock{--s:min(94vw, 44vh); gap:10px;}
+  @supports (height:100dvh){ #lock{--s:min(94vw, 44dvh);} }
+  #lock .scene{width:var(--s);}
+  #lock .lpanel{width:var(--s); display:flex; flex-direction:column; align-items:center; gap:6px;}
+  #lock h1{font-size:clamp(15px, 4.6vw, 22px); letter-spacing:1.5px;}
+  #lock .sub2{font-size:clamp(12px, 3.4vw, 14px);}
+  .dots{height:18px;} .dots i{width:16px; height:16px;}
+  #lock .keypad{width:100%; grid-template-columns:repeat(3,1fr); gap:10px;}
+  #lock .keypad button{height:clamp(44px, calc((100vh - var(--s) - 230px) / 4), 84px); font-size:clamp(22px, 7vw, 30px); border-radius:18px;}
+  @supports (height:100dvh){ #lock .keypad button{height:clamp(44px, calc((100dvh - var(--s) - 230px) / 4), 84px);} }
+  @media(max-height:700px) and (max-width:899px){ #lock .lfoot{display:none;} #lock{gap:6px;} #lock .lpanel{gap:4px;} }
+  @media(min-width:900px) and (min-height:600px){
+    #lock{flex-direction:row; gap:clamp(40px, 5vw, 96px); --s:min(48vw, 84vh, 780px);}
+    #lock .lpanel{width:clamp(340px, 30vw, 470px); gap:10px;}
+    #lock h1{font-size:clamp(22px, 2.1vw, 32px); letter-spacing:2.5px;}
+    #lock .sub2{font-size:16px;}
+    .dots{height:24px; gap:16px;} .dots i{width:20px; height:20px;}
+    .lmsg{font-size:16px; min-height:21px;}
+    #lock .keypad{gap:14px;}
+    #lock .keypad button{height:clamp(56px, 9.5vh, 96px); font-size:32px; border-radius:22px;}
+    .lfoot{font-size:13px;}
+  }
+
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.01ms !important; animation-delay:0s !important; transition-duration:.01ms !important;}
   }
